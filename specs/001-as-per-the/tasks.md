@@ -119,31 +119,51 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 
 **Independent Test**: Deploy an agent, send messages as an end-user via Telegram, receive AI-generated responses, and verify conversation history persists across sessions
 
-### Implementation for User Story 2
+### Authentication Integration (Prerequisites)
 
-- [ ] T043 [P] [US2] Implement conversations.list query in convex/conversations.ts
-- [ ] T044 [P] [US2] Implement conversations.get query in convex/conversations.ts
-- [ ] T045 [US2] Implement conversations.create mutation in convex/conversations.ts
-- [ ] T046 [P] [US2] Implement conversations.close mutation in convex/conversations.ts
-- [ ] T047 [P] [US2] Implement messages.create mutation in convex/messages.ts
-- [ ] T048 [US2] Implement messages.sendAgentResponse mutation in convex/messages.ts (LangChain integration)
-- [ ] T049 [US2] Implement LangChain orchestrator in convex/langchain/orchestrator.ts (calls OpenRouter)
-- [ ] T050 [US2] Implement conversation memory management in convex/langchain/memory.ts
-- [ ] T051 [US2] Implement agent config loader for LangChain in convex/langchain/config-loader.ts
-- [ ] T052 [US2] Implement Telegram webhook HTTP action in convex/telegram.ts
-- [ ] T053 [US2] Implement Telegram adapter (send/receive messages) in convex/lib/telegram-client.ts
-- [ ] T054 [US2] Add message routing logic (determine which agent to use) in convex/telegram.ts
-- [ ] T055 [US2] Add conversation context loading (last N messages) in convex/langchain/memory.ts
-- [ ] T056 [US2] Integrate LangSmith tracing in LangChain orchestrator
-- [ ] T057 [US2] Add error handling for AI model failures (fallback messages)
-- [ ] T058 [US2] Add error handling for Telegram API failures (retry logic)
-- [ ] T059 [US2] Implement message delivery status tracking
-- [ ] T060 [US2] Add conversation reopening logic (closed → active on new message)
-- [ ] T061 [P] [US2] Create conversation list component in src/components/conversations/ConversationList.tsx
-- [ ] T062 [P] [US2] Create message thread component in src/components/conversations/MessageThread.tsx
-- [ ] T063 [P] [US2] Create conversation filters component in src/components/conversations/ConversationFilters.tsx
-- [ ] T064 [US2] Create conversations page in src/app/(dashboard)/conversations/page.tsx
-- [ ] T065 [US2] Create conversation detail page in src/app/(dashboard)/conversations/[conversationId]/page.tsx
+**IMPORTANT**: These tasks must be completed first to enable authenticated Convex queries from the UI.
+
+- [ ] T043a [US2] Create custom JWT token generation in /api/auth/callback
+  - Mint custom JWT with WorkOS session claims (userId, organizationId, email)
+  - Sign JWT with secret key (CONVEX_JWT_SECRET env var)
+  - Include standard claims: sub, iat, exp, iss
+  - Return JWT to client alongside session cookie
+
+- [ ] T043b [US2] Update ConvexClientProvider to use custom JWT
+  - Modify useWorkOSAuth hook to fetch JWT from /api/auth/session
+  - Return JWT in fetchAccessToken callback
+  - Remove temporary hardcoded organizationId fallback from convex/agents.ts
+
+- [ ] T043c [US2] Configure Convex to validate custom JWT
+  - Update convex.json with JWT issuer and JWKS endpoint
+  - Or use HS256 with shared secret (simpler for MVP)
+  - Verify ctx.auth.getUserIdentity() returns correct claims
+
+### Convex Queries and Mutations for User Story 2
+
+- [ ] T044 [P] [US2] Implement conversations.list query in convex/conversations.ts
+- [ ] T045 [P] [US2] Implement conversations.get query in convex/conversations.ts
+- [ ] T046 [US2] Implement conversations.create mutation in convex/conversations.ts
+- [ ] T047 [P] [US2] Implement conversations.close mutation in convex/conversations.ts
+- [ ] T048 [P] [US2] Implement messages.create mutation in convex/messages.ts
+- [ ] T049 [US2] Implement messages.sendAgentResponse mutation in convex/messages.ts (LangChain integration)
+- [ ] T050 [US2] Implement LangChain orchestrator in convex/langchain/orchestrator.ts (calls OpenRouter)
+- [ ] T051 [US2] Implement conversation memory management in convex/langchain/memory.ts
+- [ ] T052 [US2] Implement agent config loader for LangChain in convex/langchain/config-loader.ts
+- [ ] T053 [US2] Implement Telegram webhook HTTP action in convex/telegram.ts
+- [ ] T054 [US2] Implement Telegram adapter (send/receive messages) in convex/lib/telegram_client.ts
+- [ ] T055 [US2] Add message routing logic (determine which agent to use) in convex/telegram.ts
+- [ ] T056 [US2] Add conversation context loading (last N messages) in convex/langchain/memory.ts
+- [ ] T057 [US2] Integrate LangSmith tracing in LangChain orchestrator
+- [ ] T058 [US2] Add error handling for AI model failures (fallback messages)
+- [ ] T059 [US2] Add error handling for Telegram API failures (retry logic)
+- [ ] T060 [US2] Implement message delivery status tracking
+- [ ] T061 [US2] Add conversation reopening logic (closed → active on new message)
+- [ ] T062 [P] [US2] Create conversation list component in src/components/conversations/ConversationList.tsx
+- [ ] T063 [P] [US2] Create message thread component in src/components/conversations/MessageThread.tsx
+- [ ] T064 [P] [US2] Create conversation filters component in src/components/conversations/ConversationFilters.tsx
+- [ ] T065 [US2] Create conversations page in src/app/(dashboard)/conversations/page.tsx
+- [ ] T066 [US2] Create conversation detail page in src/app/(dashboard)/conversations/[conversationId]/page.tsx
 
 **Checkpoint**: End-users can have full conversations with agents via Telegram, with context persistence
 
@@ -346,10 +366,10 @@ With multiple developers:
    - Developer A: User Story 1 - Agent Creation (T018-T035)
    - Developer B: User Story 5 - Multi-tenant validation (T036-T042) + assist with US1 foundational
 3. **After US1 complete**:
-   - Developer A: User Story 2 - Conversations (T043-T065)
-   - Developer B: User Story 3 - Customization (T066-T077)
-   - Developer C: User Story 4 - Monitoring (T078-T090)
-4. **All team**: Polish and production readiness (T091-T106)
+   - Developer A: User Story 2 - Conversations (T043a-T066) - includes JWT auth integration
+   - Developer B: User Story 3 - Customization (T067-T078)
+   - Developer C: User Story 4 - Monitoring (T079-T091)
+4. **All team**: Polish and production readiness (T092-T107)
 
 ---
 
@@ -359,15 +379,15 @@ With multiple developers:
 - **Phase 2 (Foundational)**: 11 tasks (⚠️ BLOCKS all stories)
 - **Phase 3 (US1 - P1)**: 18 tasks 🎯
 - **Phase 4 (US5 - P1)**: 7 tasks 🎯
-- **Phase 5 (US2 - P1)**: 23 tasks 🎯
+- **Phase 5 (US2 - P1)**: 26 tasks 🎯 (includes 3 JWT auth tasks)
 - **Phase 6 (US3 - P2)**: 12 tasks
 - **Phase 7 (US4 - P2)**: 13 tasks
 - **Phase 8 (Polish)**: 16 tasks
 
-**Total**: 106 tasks
+**Total**: 109 tasks
 
-**MVP (P1 only)**: 65 tasks (Phases 1-5)
-**Full Feature (P1 + P2)**: 106 tasks (All phases)
+**MVP (P1 only)**: 68 tasks (Phases 1-5)
+**Full Feature (P1 + P2)**: 109 tasks (All phases)
 
 ---
 
