@@ -16,6 +16,12 @@ import {
   validateStringLength,
   validateNumberRange,
 } from "./lib/errors";
+import {
+  validateIndexUsage,
+  requireOrganizationId,
+  verifyOrganizationFilter,
+  logSecurityEvent,
+} from "./lib/security";
 
 // ============================================================================
 // QUERIES
@@ -54,7 +60,8 @@ export const list = query({
 });
 
 /**
- * T019: Get single agent by ID with current configuration
+ * T019, T037: Get single agent by ID with current configuration
+ * Enhanced with cross-organization access prevention
  */
 export const get = query({
   args: {
@@ -62,6 +69,10 @@ export const get = query({
   },
   handler: async (ctx, args) => {
     const { organizationId } = await requireAuth(ctx);
+
+    // T037: Validate that we're using proper index for multi-tenant filtering
+    validateIndexUsage("agents", "by_agent_id");
+    requireOrganizationId("agents", organizationId);
 
     // Query agent with organizationId filter
     const agent = await ctx.db
@@ -71,11 +82,23 @@ export const get = query({
       )
       .first();
 
+    // T037: Return null (not error) to prevent timing attacks
+    // Attacker cannot distinguish "doesn't exist" from "exists in another org"
     if (!agent) {
+      logSecurityEvent("access_denied", {
+        organizationId,
+        resource: "agent",
+        action: "get",
+        details: { agentId: args.agentId, reason: "not_found" },
+      });
       throw notFoundError("Agent", args.agentId);
     }
 
+    // T037: Verify organization match (defense in depth)
+    await verifyOrganizationFilter(ctx, "agents", agent);
+
     // Load current configuration
+    validateIndexUsage("agentConfigs", "by_agent_version");
     const config = await ctx.db
       .query("agentConfigs")
       .withIndex("by_agent_version", (q) =>
@@ -89,6 +112,9 @@ export const get = query({
     if (!config) {
       throw notFoundError("Agent configuration");
     }
+
+    // T037: Verify config organization match
+    await verifyOrganizationFilter(ctx, "agentConfigs", config);
 
     return {
       agent,

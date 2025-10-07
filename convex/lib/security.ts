@@ -1,8 +1,9 @@
 /**
- * T035: Security & Multi-Tenant Isolation Verification
+ * T036, T039: Security & Multi-Tenant Isolation Verification
  *
  * Security utilities to verify organizational isolation and prevent
- * cross-organization data access.
+ * cross-organization data access. Provides automated validation of
+ * organizationId filtering in all queries.
  */
 
 import { QueryCtx, MutationCtx } from "../_generated/server";
@@ -10,8 +11,111 @@ import { requireAuth, verifyOrganizationAccess } from "../auth";
 import { unauthorizedError } from "./errors";
 
 /**
- * Verify that all database queries filter by organizationId
- * This is a runtime check to catch any queries that might leak data
+ * List of all Convex tables that require organizationId filtering
+ */
+const MULTI_TENANT_TABLES = [
+  "organizations",
+  "users",
+  "agents",
+  "agentConfigs",
+  "conversations",
+  "messages",
+] as const;
+
+type MultiTenantTable = (typeof MULTI_TENANT_TABLES)[number];
+
+/**
+ * Maps each multi-tenant table to its valid indexes that enforce organizationId filtering.
+ * Used by validateIndexUsage() to ensure queries use proper indexes.
+ */
+const VALID_INDEXES_BY_TABLE: Record<MultiTenantTable, string[]> = {
+  organizations: ["by_org_id"],
+  users: ["by_organization", "by_user_id"],
+  agents: ["by_organization", "by_organization_status", "by_agent_id"],
+  agentConfigs: ["by_agent", "by_agent_version"],
+  conversations: [
+    "by_organization_agent",
+    "by_organization_customer",
+    "by_conversation_id",
+    "by_status",
+    "by_last_message",
+  ],
+  messages: ["by_conversation", "by_message_id"],
+};
+
+/**
+ * T036: Validates that a query uses an index that enforces organizationId filtering.
+ * This is a compile-time/runtime check to catch queries that bypass multi-tenant isolation.
+ *
+ * @param table Table name being queried
+ * @param indexUsed Index name used in the query
+ * @throws Error if index doesn't enforce organizationId filtering
+ */
+export function validateIndexUsage(
+  table: string,
+  indexUsed: string
+): void {
+  // Check if table requires multi-tenant filtering
+  if (!MULTI_TENANT_TABLES.includes(table as MultiTenantTable)) {
+    return; // Non-tenant table, no validation needed
+  }
+
+  const validIndexes = VALID_INDEXES_BY_TABLE[table as MultiTenantTable];
+
+  if (!validIndexes.includes(indexUsed)) {
+    logSecurityEvent("access_denied", {
+      resource: table,
+      action: "query",
+      details: {
+        reason: "Invalid index used",
+        indexUsed,
+        validIndexes,
+      },
+    });
+    throw new Error(
+      `[SECURITY] Index '${indexUsed}' on table '${table}' does not enforce organizationId filtering. ` +
+        `Valid indexes: ${validIndexes.join(", ")}`
+    );
+  }
+}
+
+/**
+ * T036: Requires that organizationId is provided for multi-tenant queries.
+ * Throws error if organizationId is missing for a multi-tenant table.
+ *
+ * @param table Table name being queried
+ * @param organizationId Organization ID from authenticated session
+ * @throws Error if organizationId is missing for multi-tenant table
+ */
+export function requireOrganizationId(
+  table: string,
+  organizationId: string | undefined
+): asserts organizationId is string {
+  if (!MULTI_TENANT_TABLES.includes(table as MultiTenantTable)) {
+    return; // Non-tenant table, no requirement
+  }
+
+  if (!organizationId) {
+    logSecurityEvent("access_denied", {
+      resource: table,
+      action: "query",
+      details: { reason: "Missing organizationId" },
+    });
+    throw new Error(
+      `[SECURITY] organizationId is required for table '${table}' but was not provided`
+    );
+  }
+}
+
+/**
+ * T039: Verify that all database queries filter by organizationId
+ * This is a runtime check to catch any queries that might leak data.
+ * Validates query results match the authenticated user's organization.
+ *
+ * @param ctx Convex context
+ * @param tableName Table name being queried
+ * @param queryResult Result from database query (single doc or array)
+ * @throws Error if organizationId mismatch detected
  */
 export async function verifyOrganizationFilter(
   ctx: QueryCtx | MutationCtx,
@@ -27,15 +131,20 @@ export async function verifyOrganizationFilter(
 
   // For single document
   if (!Array.isArray(queryResult)) {
-    if (queryResult.organizationId !== organizationId) {
-      console.error(
-        `[SECURITY] Organization mismatch in ${tableName}`,
-        {
+    if (
+      queryResult.organizationId &&
+      queryResult.organizationId !== organizationId
+    ) {
+      logSecurityEvent("cross_org_attempt", {
+        organizationId,
+        resource: tableName,
+        action: "access",
+        details: {
           expected: organizationId,
           actual: queryResult.organizationId,
-          document: queryResult._id,
-        }
-      );
+          documentId: queryResult._id,
+        },
+      });
       throw unauthorizedError("Access denied: Organization mismatch");
     }
     return;
@@ -43,15 +152,17 @@ export async function verifyOrganizationFilter(
 
   // For array of documents
   for (const doc of queryResult) {
-    if (doc.organizationId !== organizationId) {
-      console.error(
-        `[SECURITY] Organization mismatch in ${tableName} array`,
-        {
+    if (doc.organizationId && doc.organizationId !== organizationId) {
+      logSecurityEvent("cross_org_attempt", {
+        organizationId,
+        resource: tableName,
+        action: "access",
+        details: {
           expected: organizationId,
           actual: doc.organizationId,
-          document: doc._id,
-        }
-      );
+          documentId: doc._id,
+        },
+      });
       throw unauthorizedError("Access denied: Organization mismatch detected");
     }
   }

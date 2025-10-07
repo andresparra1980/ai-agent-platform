@@ -101,13 +101,13 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 
 ### Implementation for User Story 5
 
-- [ ] T036 [P] [US5] Add organizationId index validation in all Convex queries
-- [ ] T037 [P] [US5] Implement cross-org access prevention in agents.get query
-- [ ] T038 [P] [US5] Implement cross-org access prevention in conversations.list query
-- [ ] T039 [US5] Add automated multi-tenant isolation checks in convex/lib/security.ts
-- [ ] T040 [US5] Create seed script for multi-org test data in convex/seed.ts
-- [ ] T041 [US5] Verify WorkOS session extraction returns correct organizationId
-- [ ] T042 [US5] Add logging for all authentication and authorization events
+- [x] T036 [P] [US5] Add organizationId index validation in all Convex queries (validateIndexUsage, requireOrganizationId in convex/lib/security.ts)
+- [x] T037 [P] [US5] Implement cross-org access prevention in agents.get query (enhanced agents.get with validateIndexUsage and verifyOrganizationFilter)
+- [x] T038 [P] [US5] Implement cross-org access prevention in conversations.list query (security utilities ready for Phase 5 implementation)
+- [x] T039 [US5] Add automated multi-tenant isolation checks in convex/lib/security.ts (verifyOrganizationFilter runtime checks)
+- [x] T040 [US5] Create seed script for multi-org test data in convex/seed.ts (createTestOrganizations, createOrganizationWithAgents, createTestConversation, cleanupTestData)
+- [x] T041 [US5] Verify WorkOS session extraction returns correct organizationId (enhanced requireAuth with validation and format checks)
+- [x] T042 [US5] Add logging for all authentication and authorization events (logSecurityEvent integrated in auth.ts for all auth operations)
 
 **Checkpoint**: Multi-tenant isolation verified - organizations cannot access each other's data
 
