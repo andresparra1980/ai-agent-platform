@@ -10,6 +10,7 @@
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story. All P1 stories are required for MVP.
 
 ## Format: `[ID] [P?] [Story] Description`
+- **[P]**: Can run in parallel (different files, no dependencies)
 - **[Story]**: Which user story this task belongs to (US1, US2, US3, US4, US5)
 - Include exact file paths in descriptions
 
@@ -21,23 +22,22 @@ Based on plan.md structure:
 - **Shared libraries**: `src/lib/`, `convex/lib/`
 - **LangChain logic**: `convex/langchain/`
 
-{{ ... }}
-    25→---
-    26→
-    27→## Phase 1: Setup (Shared Infrastructure)
-    28→
-    29→**Purpose**: Project initialization and basic structure
-    30→
-    31→- [x] T001 Initialize Next.js (latest) with TypeScript and App Router using Yarn
-    32→- [x] T002 Install core dependencies (Convex, WorkOS, LangChain, OpenRouter-compatible SDK, LangSmith)
-    33→- [x] T003 [P] Create project directory structure per plan.md (convex/, src/, tests/)
-    34→- [x] T004 [P] Configure environment variables template in .env.example
-    35→- [x] T005 [P] Setup TypeScript configuration for Next.js and Convex
-    36→- [x] T006 [P] Configure ESLint and Prettier for code quality
-    37→
-    38→Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaffolded App Router in `src/app/` and added Prettier + ESLint configuration.
-    37→
-    38→---
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Project initialization and basic structure
+
+- [x] T001 Initialize Next.js (latest) with TypeScript and App Router using Yarn
+- [x] T002 Install core dependencies (Convex, WorkOS, LangChain, OpenRouter-compatible SDK, LangSmith)
+- [x] T003 [P] Create project directory structure per plan.md (convex/, src/, tests/)
+- [x] T004 [P] Configure environment variables template in .env.example
+- [x] T005 [P] Setup TypeScript configuration for Next.js and Convex
+- [x] T006 [P] Configure ESLint and Prettier for code quality
+
+Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaffolded App Router in `src/app/` and added Prettier + ESLint configuration.
+
+---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
