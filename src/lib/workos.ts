@@ -97,13 +97,33 @@ export async function exchangeCodeForSession(
       code,
     });
 
-  if (!organizationId) {
-    throw new Error("User is not associated with an organization");
+  // If user doesn't have an organization, create one automatically
+  // This is common for new signups on WorkOS free tier
+  let finalOrgId = organizationId;
+
+  if (!finalOrgId) {
+    console.log("User not associated with org, creating new organization for:", user.email);
+
+    // Create a new organization for this user
+    const orgName = user.email.split('@')[0] + "'s Organization";
+    const newOrg = await workos.organizations.createOrganization({
+      name: orgName,
+    });
+
+    finalOrgId = newOrg.id;
+
+    // Add user to the newly created organization
+    await workos.userManagement.createOrganizationMembership({
+      userId: user.id,
+      organizationId: finalOrgId,
+    });
+
+    console.log("Created organization:", finalOrgId, "for user:", user.email);
   }
 
   return {
     userId: user.id,
-    organizationId,
+    organizationId: finalOrgId,
     email: user.email,
     name: user.firstName && user.lastName
       ? `${user.firstName} ${user.lastName}`
