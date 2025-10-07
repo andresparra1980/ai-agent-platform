@@ -26,14 +26,15 @@ export async function GET(request: NextRequest) {
     // Exchange code for session
     const session = await exchangeCodeForSession(code);
 
-    // Store session in cookie
-    cookies().set(SESSION_CONFIG.cookieName, JSON.stringify(session), {
+    // Store session in cookie (await required in Next.js 15+)
+    const cookieStore = await cookies();
+    cookieStore.set(SESSION_CONFIG.cookieName, JSON.stringify(session), {
       ...SESSION_CONFIG.cookieOptions,
       expires: new Date(session.expiresAt),
     });
 
     // Extract redirect URL from state (if present)
-    let redirectUrl = "/dashboard";
+    let redirectUrl = "/agents"; // Redirect to agents page (dashboard doesn't have index)
     if (state) {
       try {
         const stateData = JSON.parse(state);
