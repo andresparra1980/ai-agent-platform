@@ -21,6 +21,9 @@
     "paths": {
       "@/*": [
         "src/*"
+      ],
+      "@/convex/*": [
+        "convex/*"
       ]
     },
     "plugins": [
