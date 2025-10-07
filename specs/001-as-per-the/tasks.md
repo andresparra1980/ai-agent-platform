@@ -16,31 +16,31 @@
 
 ## Path Conventions
 Based on plan.md structure:
-- **Convex functions**: `convex/` (queries, mutations, HTTP actions)
 - **Next.js app**: `src/app/` (App Router pages)
 - **React components**: `src/components/`
 - **Shared libraries**: `src/lib/`, `convex/lib/`
 - **LangChain logic**: `convex/langchain/`
 
----
+    25→---
+    26→
+    27→## Phase 1: Setup (Shared Infrastructure)
+    28→
+    29→**Purpose**: Project initialization and basic structure
+    30→
+    31→- [x] T001 Initialize Next.js (latest) with TypeScript and App Router using Yarn
+    32→- [x] T002 Install core dependencies (Convex, WorkOS, LangChain, OpenRouter-compatible SDK, LangSmith)
+    33→- [x] T003 [P] Create project directory structure per plan.md (convex/, src/, tests/)
+    34→- [x] T004 [P] Configure environment variables template in .env.example
+    35→- [x] T005 [P] Setup TypeScript configuration for Next.js and Convex
+    36→- [x] T006 [P] Configure ESLint and Prettier for code quality
+    37→
+    38→Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaffolded App Router in `src/app/` and added Prettier + ESLint configuration.
+    37→
+    38→---
 
-## Phase 1: Setup (Shared Infrastructure)
-
-**Purpose**: Project initialization and basic structure
-
-- [ ] T001 Initialize Next.js 14 project with TypeScript 5.x and App Router
-- [ ] T002 Install core dependencies (Convex, WorkOS, LangChain, OpenRouter, LangSmith)
-- [ ] T003 [P] Create project directory structure per plan.md (convex/, src/, tests/)
-- [ ] T004 [P] Configure environment variables template in .env.example
-- [ ] T005 [P] Setup TypeScript configuration for Next.js and Convex
-- [ ] T006 [P] Configure ESLint and Prettier for code quality
-
----
-
-## Phase 2: Foundational (Blocking Prerequisites)
+## Phase 2: Foundational (blocking Prerequisites)
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
-
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
 - [ ] T007 Define Convex schema in convex/schema.ts (all 6 tables: organizations, users, agents, agentConfigs, conversations, messages)
