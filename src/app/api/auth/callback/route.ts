@@ -1,5 +1,5 @@
 /**
- * API Route: POST /api/auth/callback
+ * API Route: GET /api/auth/callback
  *
  * Handles OAuth callback from WorkOS.
  * Exchanges authorization code for session and sets session cookie.
@@ -9,10 +9,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { exchangeCodeForSession, SESSION_CONFIG } from "@/lib/workos";
 import { cookies } from "next/headers";
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { code } = body;
+    // Get code from query parameters (OAuth standard)
+    const searchParams = request.nextUrl.searchParams;
+    const code = searchParams.get("code");
+    const state = searchParams.get("state");
 
     if (!code) {
       return NextResponse.json(
@@ -32,22 +34,24 @@ export async function POST(request: NextRequest) {
 
     // Extract redirect URL from state (if present)
     let redirectUrl = "/dashboard";
-    try {
-      // State might contain redirect URL (set in login/signup API routes)
-      // For now, default to dashboard
-    } catch {
-      // Invalid state, use default
+    if (state) {
+      try {
+        const stateData = JSON.parse(state);
+        if (stateData.redirectUrl) {
+          redirectUrl = stateData.redirectUrl;
+        }
+      } catch {
+        // Invalid state, use default
+      }
     }
 
-    return NextResponse.json({
-      session,
-      redirectUrl,
-    });
+    // Redirect to the intended page
+    return NextResponse.redirect(new URL(redirectUrl, request.url));
   } catch (error) {
     console.error("Callback error:", error);
-    return NextResponse.json(
-      { error: "Authentication failed" },
-      { status: 500 }
+    // Redirect to login with error
+    return NextResponse.redirect(
+      new URL("/login?error=authentication_failed", request.url)
     );
   }
 }
