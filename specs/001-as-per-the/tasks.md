@@ -10,17 +10,18 @@
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story. All P1 stories are required for MVP.
 
 ## Format: `[ID] [P?] [Story] Description`
-- **[P]**: Can run in parallel (different files, no dependencies)
 - **[Story]**: Which user story this task belongs to (US1, US2, US3, US4, US5)
 - Include exact file paths in descriptions
 
 ## Path Conventions
 Based on plan.md structure:
+- **Convex functions**: `convex/` (queries, mutations, HTTP actions)
 - **Next.js app**: `src/app/` (App Router pages)
 - **React components**: `src/components/`
 - **Shared libraries**: `src/lib/`, `convex/lib/`
 - **LangChain logic**: `convex/langchain/`
 
+{{ ... }}
     25→---
     26→
     27→## Phase 1: Setup (Shared Infrastructure)
@@ -38,7 +39,7 @@ Based on plan.md structure:
     37→
     38→---
 
-## Phase 2: Foundational (blocking Prerequisites)
+## Phase 2: Foundational (Blocking Prerequisites)
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
