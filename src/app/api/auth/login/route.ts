@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     // Generate state parameter for CSRF protection
     const state = JSON.stringify({
-      redirectUrl: redirectUrl || "/dashboard",
+      redirectUrl: redirectUrl || "/agents",
       timestamp: Date.now(),
     });
 

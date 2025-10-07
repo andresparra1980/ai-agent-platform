@@ -41,7 +41,7 @@ export default function AgentsPage() {
             Manage your AI agents and their configurations
           </p>
         </div>
-        <Button onClick={() => router.push("/dashboard/agents/new")}>
+        <Button onClick={() => router.push("/agents/new")}>
           Create Agent
         </Button>
       </div>
@@ -103,7 +103,7 @@ export default function AgentsPage() {
               <p className="text-gray-600 mb-6">
                 Get started by creating your first AI agent
               </p>
-              <Button onClick={() => router.push("/dashboard/agents/new")}>
+              <Button onClick={() => router.push("/agents/new")}>
                 Create Your First Agent
               </Button>
             </div>
@@ -116,7 +116,7 @@ export default function AgentsPage() {
               key={agent._id}
               className="cursor-pointer hover:shadow-lg transition-shadow"
               onClick={() =>
-                router.push(`/dashboard/agents/${agent.agentId}`)
+                router.push(`/agents/${agent.agentId}`)
               }
             >
               <CardBody>
