@@ -68,24 +68,24 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 
 ### Implementation for User Story 1
 
-- [ ] T018 [P] [US1] Implement agents.list query in convex/agents.ts
-- [ ] T019 [P] [US1] Implement agents.get query in convex/agents.ts
-- [ ] T020 [US1] Implement agents.create mutation in convex/agents.ts (creates agent + initial config)
-- [ ] T021 [US1] Implement agents.updateConfig mutation in convex/agents.ts (versioning logic)
-- [ ] T022 [P] [US1] Implement agents.updateStatus mutation in convex/agents.ts
-- [ ] T023 [P] [US1] Implement agents.delete mutation in convex/agents.ts (soft delete)
-- [ ] T024 [P] [US1] Create signup page in src/app/(auth)/signup/page.tsx
-- [ ] T025 [P] [US1] Create login page in src/app/(auth)/login/page.tsx
-- [ ] T026 [US1] Create WorkOS auth callback handler in src/app/(auth)/callback/page.tsx
-- [ ] T027 [US1] Create dashboard layout in src/app/(dashboard)/layout.tsx
-- [ ] T028 [US1] Create agent list page in src/app/(dashboard)/agents/page.tsx
-- [ ] T029 [US1] Create new agent form page in src/app/(dashboard)/agents/new/page.tsx
-- [ ] T030 [P] [US1] Build AgentForm component in src/components/agents/AgentForm.tsx
-- [ ] T031 [P] [US1] Build AgentCard component in src/components/agents/AgentCard.tsx
-- [ ] T032 [P] [US1] Build ConfigEditor component in src/components/agents/ConfigEditor.tsx
-- [ ] T033 [US1] Create agent details page in src/app/(dashboard)/agents/[agentId]/page.tsx
-- [ ] T034 [US1] Add validation for agent creation (name length, config schema)
-- [ ] T035 [US1] Add organizational isolation verification in agent queries
+- [x] T018 [P] [US1] Implement agents.list query in convex/agents.ts
+- [x] T019 [P] [US1] Implement agents.get query in convex/agents.ts
+- [x] T020 [US1] Implement agents.create mutation in convex/agents.ts (creates agent + initial config)
+- [x] T021 [US1] Implement agents.updateConfig mutation in convex/agents.ts (versioning logic)
+- [x] T022 [P] [US1] Implement agents.updateStatus mutation in convex/agents.ts
+- [x] T023 [P] [US1] Implement agents.delete mutation in convex/agents.ts (soft delete)
+- [x] T024 [P] [US1] Create signup page in src/app/(auth)/signup/page.tsx
+- [x] T025 [P] [US1] Create login page in src/app/(auth)/login/page.tsx
+- [x] T026 [US1] Create WorkOS auth callback handler in src/app/(auth)/callback/page.tsx
+- [x] T027 [US1] Create dashboard layout in src/app/(dashboard)/layout.tsx
+- [x] T028 [US1] Create agent list page in src/app/(dashboard)/agents/page.tsx
+- [x] T029 [US1] Create new agent form page in src/app/(dashboard)/agents/new/page.tsx
+- [x] T030 [P] [US1] Build AgentForm component in src/components/agents/AgentForm.tsx
+- [x] T031 [P] [US1] Build AgentCard component in src/components/agents/AgentCard.tsx
+- [x] T032 [P] [US1] Build ConfigEditor component in src/components/agents/ConfigEditor.tsx
+- [x] T033 [US1] Create agent details page in src/app/(dashboard)/agents/[agentId]/page.tsx
+- [x] T034 [US1] Add validation for agent creation (name length, config schema)
+- [x] T035 [US1] Add organizational isolation verification in agent queries
 
 **Checkpoint**: At this point, User Story 1 should be fully functional - users can sign up, create agents, and configure them
 
