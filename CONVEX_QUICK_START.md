@@ -6,17 +6,17 @@
 
 ```bash
 # Install Convex CLI globally
-npm install -g convex
+yarn global add convex
 
 # Login (opens browser)
-npx convex login
+yarn convex login
 ```
 
 ### Step 2: Initialize Project (30 seconds)
 
 ```bash
 # Start Convex development server
-npx convex dev
+yarn convex dev
 ```
 
 **What happens:**

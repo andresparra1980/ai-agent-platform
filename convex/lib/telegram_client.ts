@@ -10,7 +10,7 @@ import {
   IncomingMessage,
   OutgoingMessage,
   SendMessageResult,
-} from "./messaging-adapter";
+} from "./messaging_adapter";
 
 /**
  * Telegram Update structure (simplified)
