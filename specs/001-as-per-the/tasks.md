@@ -44,17 +44,17 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T007 Define Convex schema in convex/schema.ts (all 6 tables: organizations, users, agents, agentConfigs, conversations, messages)
-- [ ] T008 [P] Implement WorkOS authentication helper in convex/auth.ts (requireAuth function)
-- [ ] T009 [P] Create Convex client setup in src/lib/convex.ts
-- [ ] T010 [P] Create WorkOS client setup in src/lib/workos.ts
-- [ ] T011 Implement messaging adapter interface in convex/lib/messaging-adapter.ts
-- [ ] T012 Create Telegram client wrapper in convex/lib/telegram-client.ts
-- [ ] T013 [P] Setup LangSmith environment configuration for tracing
-- [ ] T014 [P] Setup OpenRouter configuration in convex/lib/openrouter-config.ts
-- [ ] T015 Create Next.js authentication middleware for protected routes
-- [ ] T016 [P] Implement base error handling utilities in convex/lib/errors.ts
-- [ ] T017 [P] Create shared UI components in src/components/ui/ (layout, buttons, forms)
+- [x] T007 Define Convex schema in convex/schema.ts (all 6 tables: organizations, users, agents, agentConfigs, conversations, messages)
+- [x] T008 [P] Implement WorkOS authentication helper in convex/auth.ts (requireAuth function)
+- [x] T009 [P] Create Convex client setup in src/lib/convex.ts
+- [x] T010 [P] Create WorkOS client setup in src/lib/workos.ts
+- [x] T011 Implement messaging adapter interface in convex/lib/messaging-adapter.ts
+- [x] T012 Create Telegram client wrapper in convex/lib/telegram-client.ts
+- [x] T013 [P] Setup LangSmith environment configuration for tracing
+- [x] T014 [P] Setup OpenRouter configuration in convex/lib/openrouter-config.ts
+- [x] T015 Create Next.js authentication middleware for protected routes
+- [x] T016 [P] Implement base error handling utilities in convex/lib/errors.ts
+- [x] T017 [P] Create shared UI components in src/components/ui/ (layout, buttons, forms)
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
