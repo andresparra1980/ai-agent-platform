@@ -31,7 +31,17 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Verify compliance with `.specify/memory/constitution.md` principles:
+
+- [ ] **Agent-First Development**: Feature maps to agent lifecycle or end-user conversation experience
+- [ ] **Test-First Development**: Test plan includes agent conversation flows and memory persistence tests
+- [ ] **Observability & Debuggability**: Structured logging planned for agent interactions and decisions
+- [ ] **Agent Modularity & Composability**: Components are reusable across agent types; no hard-coded business logic
+- [ ] **Security-First & Multi-Tenant Isolation**: All data scoped by organizationId; WorkOS auth verified
+- [ ] **Memory Persistence & Consistency**: Memory storage and retrieval strategy defined per (org, agent, customer)
+- [ ] **Agent Customizability & Configuration**: Agent behavior configurable without code changes
+
+**Violations**: [Document any deviations in Complexity Tracking section with justification]
 
 ## Project Structure
 
