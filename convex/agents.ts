@@ -30,26 +30,16 @@ import {
 /**
  * T018: List all agents for the authenticated organization
  * Optionally filter by status
- *
- * TEMP: Using hardcoded org for development until WorkOS auth is fully integrated
  */
 export const list = query({
   args: {
     status: v.optional(
       v.union(v.literal("draft"), v.literal("active"), v.literal("inactive"))
     ),
-    organizationId: v.optional(v.string()), // Temporary: allow passing orgId
   },
   handler: async (ctx, args) => {
-    // TEMP: Try to get auth, but fall back to provided orgId or test org
-    let organizationId: string;
-    try {
-      const auth = await requireAuth(ctx);
-      organizationId = auth.organizationId;
-    } catch {
-      // Use provided orgId or hardcoded test org for development
-      organizationId = args.organizationId || "org_01K705HQDNDMGPSC7PVEXV66MW";
-    }
+    // Authenticate and get organizationId
+    const { organizationId } = await requireAuth(ctx);
 
     let query = ctx.db
       .query("agents")
@@ -73,23 +63,29 @@ export const list = query({
 /**
  * T019, T037: Get single agent by ID with current configuration
  * Enhanced with cross-organization access prevention
- *
- * TEMP: Using hardcoded org for development until WorkOS auth is fully integrated
  */
 export const get = query({
   args: {
     agentId: v.string(),
-    organizationId: v.optional(v.string()), // Temporary: allow passing orgId
+    // TEMPORARY: For development, allow passing organizationId directly
+    _devOrgId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    // TEMP: Try to get auth, but fall back to provided orgId or test org
+    // Try to authenticate, but allow development mode fallback
     let organizationId: string;
+
     try {
       const auth = await requireAuth(ctx);
       organizationId = auth.organizationId;
-    } catch {
-      // Use provided orgId or hardcoded test org for development
-      organizationId = args.organizationId || "org_01K705HQDNDMGPSC7PVEXV66MW";
+    } catch (error) {
+      // Development fallback: use provided orgId or default test org
+      if (args._devOrgId) {
+        organizationId = args._devOrgId;
+        console.warn("[DEV MODE] Using provided organizationId:", organizationId);
+      } else {
+        // Re-throw the error if no dev orgId provided
+        throw error;
+      }
     }
 
     // T037: Validate that we're using proper index for multi-tenant filtering

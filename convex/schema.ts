@@ -6,8 +6,12 @@ import { v } from "convex/values";
  *
  * Multi-tenant architecture with organizationId as primary partition key.
  * All queries MUST filter by organizationId to enforce data isolation.
+ *
+ * Authentication is handled by Clerk.
  */
 export default defineSchema({
+
+
   // ============================================================================
   // ORGANIZATIONS
   // ============================================================================
@@ -25,7 +29,8 @@ export default defineSchema({
   // USERS
   // ============================================================================
   users: defineTable({
-    userId: v.string(), // WorkOS user ID (primary key)
+    clerkId: v.optional(v.string()), // Clerk user ID (optional for migration)
+    userId: v.string(), // Legacy field or Clerk ID
     organizationId: v.string(), // Tenant boundary
     email: v.string(),
     name: v.string(),

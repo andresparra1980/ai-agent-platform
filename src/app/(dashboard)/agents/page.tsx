@@ -6,9 +6,9 @@
 
 "use client";
 
-import { useQuery } from "convex/react";
+import { useQuery, useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api } from "@/convex/_generated/api";
 import { Button, Loading, Card, CardBody, CardHeader } from "@/components/ui";
 
@@ -17,9 +17,36 @@ export default function AgentsPage() {
   const [statusFilter, setStatusFilter] = useState<
     "draft" | "active" | "inactive" | undefined
   >(undefined);
+  const [isOnboarding, setIsOnboarding] = useState(false);
 
-  // Query agents from Convex
-  const result = useQuery(api.agents.list, { status: statusFilter });
+  // Ensure user is onboarded
+  const getOrCreateUser = useMutation(api.users.getOrCreateUser);
+  const currentUser = useQuery(api.users.getCurrentUser);
+
+  useEffect(() => {
+    if (currentUser === null && !isOnboarding) {
+      // User not found, trigger onboarding
+      setIsOnboarding(true);
+      getOrCreateUser().then(() => {
+        setIsOnboarding(false);
+      });
+    }
+  }, [currentUser, getOrCreateUser, isOnboarding]);
+
+  // Query agents from Convex - only when user exists
+  const result = useQuery(
+    api.agents.list,
+    currentUser ? { status: statusFilter } : "skip"
+  );
+
+  // Show loading during onboarding or initial load
+  if (currentUser === undefined || currentUser === null || isOnboarding) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loading size="lg" text={isOnboarding ? "Setting up your account..." : "Loading..."} />
+      </div>
+    );
+  }
 
   if (result === undefined) {
     return (

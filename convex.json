@@ -1,9 +1,7 @@
 {
-  "functions": "convex/",
-  "authInfo": [
-    {
-      "applicationID": "convex",
-      "domain": "https://api.workos.com"
-    }
-  ]
+  "node": {
+    "externalPackages": [
+      "@auth/core"
+    ]
+  }
 }

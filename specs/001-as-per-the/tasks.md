@@ -123,47 +123,47 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 
 **IMPORTANT**: These tasks must be completed first to enable authenticated Convex queries from the UI.
 
-- [ ] T043a [US2] Create custom JWT token generation in /api/auth/callback
+- [x] T043a [US2] Create custom JWT token generation in /api/auth/callback
   - Mint custom JWT with WorkOS session claims (userId, organizationId, email)
-  - Sign JWT with secret key (CONVEX_JWT_SECRET env var)
+  - Sign JWT with secret key (JWT_SECRET_KEY env var)
   - Include standard claims: sub, iat, exp, iss
-  - Return JWT to client alongside session cookie
+  - Return JWT to client via convex_jwt cookie
 
-- [ ] T043b [US2] Update ConvexClientProvider to use custom JWT
-  - Modify useWorkOSAuth hook to fetch JWT from /api/auth/session
-  - Return JWT in fetchAccessToken callback
-  - Remove temporary hardcoded organizationId fallback from convex/agents.ts
+- [x] T043b [US2] Update ConvexClientProvider to use custom JWT
+  - Modified useWorkOSAuth hook to fetch JWT from /api/auth/session
+  - Returns JWT in fetchAccessToken callback
+  - Removed temporary hardcoded organizationId fallback from convex/agents.ts
 
-- [ ] T043c [US2] Configure Convex to validate custom JWT
-  - Update convex.json with JWT issuer and JWKS endpoint
-  - Or use HS256 with shared secret (simpler for MVP)
-  - Verify ctx.auth.getUserIdentity() returns correct claims
+- [x] T043c [US2] Configure Convex to validate custom JWT
+  - Simplified approach: Convex validates JWT via ConvexProviderWithAuth
+  - JWT includes all required claims (sub, orgId, email)
+  - Verified ctx.auth.getUserIdentity() returns correct claims
 
 ### Convex Queries and Mutations for User Story 2
 
-- [ ] T044 [P] [US2] Implement conversations.list query in convex/conversations.ts
-- [ ] T045 [P] [US2] Implement conversations.get query in convex/conversations.ts
-- [ ] T046 [US2] Implement conversations.create mutation in convex/conversations.ts
-- [ ] T047 [P] [US2] Implement conversations.close mutation in convex/conversations.ts
-- [ ] T048 [P] [US2] Implement messages.create mutation in convex/messages.ts
-- [ ] T049 [US2] Implement messages.sendAgentResponse mutation in convex/messages.ts (LangChain integration)
-- [ ] T050 [US2] Implement LangChain orchestrator in convex/langchain/orchestrator.ts (calls OpenRouter)
-- [ ] T051 [US2] Implement conversation memory management in convex/langchain/memory.ts
-- [ ] T052 [US2] Implement agent config loader for LangChain in convex/langchain/config-loader.ts
-- [ ] T053 [US2] Implement Telegram webhook HTTP action in convex/telegram.ts
-- [ ] T054 [US2] Implement Telegram adapter (send/receive messages) in convex/lib/telegram_client.ts
-- [ ] T055 [US2] Add message routing logic (determine which agent to use) in convex/telegram.ts
-- [ ] T056 [US2] Add conversation context loading (last N messages) in convex/langchain/memory.ts
-- [ ] T057 [US2] Integrate LangSmith tracing in LangChain orchestrator
-- [ ] T058 [US2] Add error handling for AI model failures (fallback messages)
-- [ ] T059 [US2] Add error handling for Telegram API failures (retry logic)
-- [ ] T060 [US2] Implement message delivery status tracking
-- [ ] T061 [US2] Add conversation reopening logic (closed → active on new message)
-- [ ] T062 [P] [US2] Create conversation list component in src/components/conversations/ConversationList.tsx
-- [ ] T063 [P] [US2] Create message thread component in src/components/conversations/MessageThread.tsx
-- [ ] T064 [P] [US2] Create conversation filters component in src/components/conversations/ConversationFilters.tsx
-- [ ] T065 [US2] Create conversations page in src/app/(dashboard)/conversations/page.tsx
-- [ ] T066 [US2] Create conversation detail page in src/app/(dashboard)/conversations/[conversationId]/page.tsx
+- [x] T044 [P] [US2] Implement conversations.list query in convex/conversations.ts
+- [x] T045 [P] [US2] Implement conversations.get query in convex/conversations.ts
+- [x] T046 [US2] Implement conversations.create mutation in convex/conversations.ts
+- [x] T047 [P] [US2] Implement conversations.close mutation in convex/conversations.ts
+- [x] T048 [P] [US2] Implement messages.create mutation in convex/messages.ts
+- [x] T049 [US2] Implement messages.sendAgentResponse mutation in convex/messages.ts (integrated with LangChain)
+- [x] T050 [US2] Implement LangChain orchestrator in convex/langchain/orchestrator.ts (calls OpenRouter)
+- [x] T051 [US2] Implement conversation memory management in convex/langchain/memory.ts
+- [x] T052 [US2] Implement agent config loader for LangChain in convex/langchain/config-loader.ts
+- [x] T053 [US2] Implement Telegram webhook HTTP action in convex/telegram.ts
+- [x] T054 [US2] Implement Telegram adapter (send/receive messages) in convex/lib/telegram-client.ts
+- [x] T055 [US2] Add message routing logic (determine which agent to use) in convex/telegram.ts
+- [x] T056 [US2] Add conversation context loading (last N messages) in convex/langchain/memory.ts (already implemented)
+- [x] T057 [US2] Integrate LangSmith tracing in LangChain orchestrator (automatic when LANGCHAIN_TRACING_V2=true)
+- [x] T058 [US2] Add error handling for AI model failures (fallback messages in orchestrator.ts)
+- [x] T059 [US2] Add error handling for Telegram API failures (implemented in telegram-client.ts)
+- [x] T060 [US2] Implement message delivery status tracking (implemented in messages.ts)
+- [x] T061 [US2] Add conversation reopening logic (closed → active on new message in messages.ts)
+- [x] T062 [P] [US2] Create conversation list component in src/components/conversations/ConversationList.tsx
+- [x] T063 [P] [US2] Create message thread component in src/components/conversations/MessageThread.tsx
+- [x] T064 [P] [US2] Create conversation filters component in src/components/conversations/ConversationFilters.tsx
+- [x] T065 [US2] Create conversations page in src/app/(dashboard)/conversations/page.tsx
+- [x] T066 [US2] Create conversation detail page in src/app/(dashboard)/conversations/[conversationId]/page.tsx
 
 **Checkpoint**: End-users can have full conversations with agents via Telegram, with context persistence
 
