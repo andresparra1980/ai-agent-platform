@@ -8,27 +8,27 @@
 
 import { useQuery, useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, use } from "react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loading } from "@/components/ui/loading";
 import { ConfigEditor, AgentConfig } from "@/components/agents/ConfigEditor";
-import { ArrowLeft, Settings, Trash2, Power, PowerOff, Bot, Zap, MessageSquare } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ArrowLeft, Settings, Trash2, Power, PowerOff, Bot, MessageSquare } from "lucide-react";
 
 export default function AgentDetailsPage({
   params,
 }: {
-  params: { agentId: string };
+  params: Promise<{ agentId: string }>;
 }) {
+  const { agentId } = use(params);
   const router = useRouter();
   const [editingConfig, setEditingConfig] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Query agent data
-  const result = useQuery(api.agents.get, { agentId: params.agentId });
+  const result = useQuery(api.agents.get, { agentId });
   const updateConfig = useMutation(api.agents.updateConfig);
   const updateStatus = useMutation(api.agents.updateStatus);
   const deleteAgent = useMutation(api.agents.deleteAgent);
@@ -52,7 +52,7 @@ export default function AgentDetailsPage({
 
     try {
       await updateConfig({
-        agentId: params.agentId,
+        agentId: agentId,
         config: newConfig,
       });
       setEditingConfig(false);
@@ -70,7 +70,7 @@ export default function AgentDetailsPage({
     try {
       const newStatus = agent.status === "active" ? "inactive" : "active";
       await updateStatus({
-        agentId: params.agentId,
+        agentId: agentId,
         status: newStatus,
       });
     } catch (err) {
@@ -92,7 +92,7 @@ export default function AgentDetailsPage({
     }
 
     try {
-      await deleteAgent({ agentId: params.agentId });
+      await deleteAgent({ agentId: agentId });
       router.push("/dashboard/agents");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete agent");
@@ -191,7 +191,7 @@ export default function AgentDetailsPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Configuration</CardTitle>
-              <CardDescription>Manage your agent's behavior and settings</CardDescription>
+              <CardDescription>Manage your agent&apos;s behavior and settings</CardDescription>
             </div>
             {!editingConfig && (
               <Button

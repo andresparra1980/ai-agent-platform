@@ -15,7 +15,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Loading } from "@/components/ui/loading";
 import { Plus, Bot, MessageSquare, Zap } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export default function AgentsPage() {
   const router = useRouter();

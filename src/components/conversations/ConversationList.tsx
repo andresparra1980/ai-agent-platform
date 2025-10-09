@@ -19,15 +19,11 @@ interface ConversationListProps {
 
 export function ConversationList({ agentId, customerId }: ConversationListProps) {
   const [statusFilter, setStatusFilter] = useState<"active" | "closed" | "archived" | undefined>();
-  const [dateFrom, setDateFrom] = useState<number | undefined>();
-  const [dateTo, setDateTo] = useState<number | undefined>();
 
   const conversations = useQuery(api.conversations.list, {
     agentId,
     customerId,
     status: statusFilter,
-    dateFrom,
-    dateTo,
     limit: 50,
   });
 
@@ -55,7 +51,7 @@ export function ConversationList({ agentId, customerId }: ConversationListProps)
             value={statusFilter || "all"}
             onChange={(e) =>
               setStatusFilter(
-                e.target.value === "all" ? undefined : (e.target.value as any)
+                e.target.value === "all" ? undefined : (e.target.value as "active" | "closed" | "archived")
               )
             }
             className="px-3 py-2 border rounded-md"

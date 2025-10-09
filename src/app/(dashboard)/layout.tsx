@@ -44,7 +44,7 @@ export default function DashboardLayout({
   );
 }
 
-function UnauthenticatedRedirect({ router }: { router: any }) {
+function UnauthenticatedRedirect({ router }: { router: ReturnType<typeof useRouter> }) {
   useEffect(() => {
     router.push("/");
   }, [router]);

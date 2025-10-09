@@ -65,7 +65,7 @@ http.route({
 
       const message = update.message;
       const telegramUserId = message.from.id.toString();
-      const messageText = message.text;
+      const messageText = message.text!; // Already validated above
       const chatId = message.chat.id;
 
       console.log("Processing message:", {

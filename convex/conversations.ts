@@ -56,20 +56,22 @@ export const list = query({
       );
 
     // Apply agentId filter if provided
-    if (args.agentId) {
+    if (args.agentId !== undefined) {
+      const agentId = args.agentId;
       conversationsQuery = ctx.db
         .query("conversations")
         .withIndex("by_organization_agent", (q) =>
-          q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+          q.eq("organizationId", organizationId).eq("agentId", agentId)
         );
     }
 
     // Apply customerId filter if provided
-    if (args.customerId) {
+    if (args.customerId !== undefined) {
+      const customerId = args.customerId;
       conversationsQuery = ctx.db
         .query("conversations")
         .withIndex("by_organization_customer", (q) =>
-          q.eq("organizationId", organizationId).eq("customerId", args.customerId)
+          q.eq("organizationId", organizationId).eq("customerId", customerId)
         );
     }
 
@@ -130,7 +132,7 @@ export const get = query({
     const { organizationId } = await requireAuth(ctx);
 
     // Validate required fields
-    validateRequired({ conversationId: args.conversationId });
+    validateRequired({ conversationId: args.conversationId }, ["conversationId"]);
 
     // Query conversation with organizationId filter
     const conversation = await ctx.db
@@ -203,8 +205,8 @@ export const create = mutation({
       agentId: args.agentId,
       customerId: args.customerId,
       initialMessage: args.initialMessage,
-    });
-    validateStringLength(args.initialMessage, 1, 4000, "initialMessage");
+    }, ["agentId", "customerId", "initialMessage"]);
+    validateStringLength(args.initialMessage, "initialMessage", 1, 4000);
 
     // Verify agent exists and belongs to organization
     const agent = await ctx.db
@@ -281,7 +283,7 @@ export const close = mutation({
     const { organizationId } = await requireAuth(ctx);
 
     // Validate required fields
-    validateRequired({ conversationId: args.conversationId });
+    validateRequired({ conversationId: args.conversationId }, ["conversationId"]);
 
     // Query conversation
     const conversation = await ctx.db

@@ -37,7 +37,7 @@ export function ConversationFiltersComponent({
 
     if (agentId) filters.agentId = agentId;
     if (customerId) filters.customerId = customerId;
-    if (status) filters.status = status as any;
+    if (status) filters.status = status as "active" | "closed" | "archived";
     if (dateFrom) filters.dateFrom = new Date(dateFrom).getTime();
     if (dateTo) filters.dateTo = new Date(dateTo).getTime();
 

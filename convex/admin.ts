@@ -66,11 +66,29 @@ export const deleteAllAgents = mutation({
 export const resetDatabase = mutation({
   args: {},
   handler: async (ctx) => {
-    // Delete users and orgs
-    const usersResult = await ctx.runMutation(deleteAllUsersAndOrgs);
+    // Delete users
+    const users = await ctx.db.query("users").collect();
+    for (const user of users) {
+      await ctx.db.delete(user._id);
+    }
+
+    // Delete organizations
+    const orgs = await ctx.db.query("organizations").collect();
+    for (const org of orgs) {
+      await ctx.db.delete(org._id);
+    }
 
     // Delete agents
-    const agentsResult = await ctx.runMutation(deleteAllAgents);
+    const agents = await ctx.db.query("agents").collect();
+    for (const agent of agents) {
+      await ctx.db.delete(agent._id);
+    }
+
+    // Delete agent configs
+    const configs = await ctx.db.query("agentConfigs").collect();
+    for (const config of configs) {
+      await ctx.db.delete(config._id);
+    }
 
     // Delete conversations
     const conversations = await ctx.db.query("conversations").collect();
@@ -85,10 +103,10 @@ export const resetDatabase = mutation({
     }
 
     return {
-      users: usersResult.deletedUsers,
-      orgs: usersResult.deletedOrgs,
-      agents: agentsResult.deletedAgents,
-      configs: agentsResult.deletedConfigs,
+      users: users.length,
+      orgs: orgs.length,
+      agents: agents.length,
+      configs: configs.length,
       conversations: conversations.length,
       messages: messages.length,
     };

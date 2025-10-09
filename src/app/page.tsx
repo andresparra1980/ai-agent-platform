@@ -23,7 +23,7 @@ export default function Home() {
   );
 }
 
-function AuthenticatedHome({ router }: { router: any }) {
+function AuthenticatedHome({ router }: { router: ReturnType<typeof useRouter> }) {
   useEffect(() => {
     // Redirect authenticated users to agents page
     router.push("/agents");

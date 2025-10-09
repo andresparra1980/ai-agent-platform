@@ -163,7 +163,7 @@ export function getModelById(modelId: string) {
  * Get recommended models for agent creators
  */
 export function getRecommendedModels() {
-  return AVAILABLE_MODELS.filter((m) => m.recommended);
+  return AVAILABLE_MODELS.filter((m) => 'recommended' in m && m.recommended);
 }
 
 /**

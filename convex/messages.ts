@@ -42,8 +42,8 @@ export const create = mutation({
     validateRequired({
       conversationId: args.conversationId,
       content: args.content,
-    });
-    validateStringLength(args.content, 1, 4000, "content");
+    }, ["conversationId", "content"]);
+    validateStringLength(args.content, "content", 1, 4000);
 
     // Query conversation
     const conversation = await ctx.db
@@ -102,7 +102,7 @@ export const sendAgentResponse = mutation({
     validateRequired({
       conversationId: args.conversationId,
       userMessageId: args.userMessageId,
-    });
+    }, ["conversationId", "userMessageId"]);
 
     const startTime = Date.now();
 

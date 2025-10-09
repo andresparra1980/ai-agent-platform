@@ -46,11 +46,12 @@ export const list = query({
       .withIndex("by_organization", (q) => q.eq("organizationId", organizationId));
 
     // Apply status filter if provided
-    if (args.status) {
+    if (args.status !== undefined) {
+      const status = args.status;
       query = ctx.db
         .query("agents")
         .withIndex("by_organization_status", (q) =>
-          q.eq("organizationId", organizationId).eq("status", args.status)
+          q.eq("organizationId", organizationId).eq("status", status)
         );
     }
 

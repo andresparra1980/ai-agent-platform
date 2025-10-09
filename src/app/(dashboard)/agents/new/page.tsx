@@ -74,7 +74,7 @@ export default function NewAgentPage() {
           <CardHeader>
             <CardTitle>Agent Details</CardTitle>
             <CardDescription>
-              Configure your agent's basic information and behavior
+              Configure your agent&apos;s basic information and behavior
             </CardDescription>
           </CardHeader>
           <CardContent>
