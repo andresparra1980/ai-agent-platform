@@ -10,7 +10,12 @@ import { useQuery, useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { api } from "@/convex/_generated/api";
-import { Button, Loading, Card, CardBody, CardHeader } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Loading } from "@/components/ui/loading";
+import { Plus, Bot, MessageSquare, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function AgentsPage() {
   const router = useRouter();
@@ -61,133 +66,119 @@ export default function AgentsPage() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Agents</h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <h1 className="text-3xl font-bold tracking-tight">Agents</h1>
+          <p className="mt-2 text-muted-foreground">
             Manage your AI agents and their configurations
           </p>
         </div>
         <Button onClick={() => router.push("/agents/new")}>
+          <Plus className="mr-2 h-4 w-4" />
           Create Agent
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="mb-6 flex items-center space-x-2">
-        <span className="text-sm font-medium text-gray-700">Filter:</span>
-        <button
+      <div className="mb-6 flex items-center gap-2">
+        <span className="text-sm font-medium mr-2">Filter:</span>
+        <Button
+          variant={statusFilter === undefined ? "default" : "outline"}
+          size="sm"
           onClick={() => setStatusFilter(undefined)}
-          className={`px-3 py-1 text-sm rounded-md ${
-            statusFilter === undefined
-              ? "bg-blue-100 text-blue-700"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
         >
           All
-        </button>
-        <button
+        </Button>
+        <Button
+          variant={statusFilter === "active" ? "default" : "outline"}
+          size="sm"
           onClick={() => setStatusFilter("active")}
-          className={`px-3 py-1 text-sm rounded-md ${
-            statusFilter === "active"
-              ? "bg-blue-100 text-blue-700"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
         >
           Active
-        </button>
-        <button
+        </Button>
+        <Button
+          variant={statusFilter === "draft" ? "default" : "outline"}
+          size="sm"
           onClick={() => setStatusFilter("draft")}
-          className={`px-3 py-1 text-sm rounded-md ${
-            statusFilter === "draft"
-              ? "bg-blue-100 text-blue-700"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
         >
           Draft
-        </button>
-        <button
+        </Button>
+        <Button
+          variant={statusFilter === "inactive" ? "default" : "outline"}
+          size="sm"
           onClick={() => setStatusFilter("inactive")}
-          className={`px-3 py-1 text-sm rounded-md ${
-            statusFilter === "inactive"
-              ? "bg-blue-100 text-blue-700"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
         >
           Inactive
-        </button>
+        </Button>
       </div>
 
       {/* Agent List */}
       {agents.length === 0 ? (
         <Card>
-          <CardBody>
+          <CardContent className="pt-6">
             <div className="text-center py-12">
-              <div className="text-6xl mb-4">🤖</div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                No agents yet
-              </h3>
-              <p className="text-gray-600 mb-6">
+              <Bot className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
+              <CardTitle className="mb-2">No agents yet</CardTitle>
+              <CardDescription className="mb-6">
                 Get started by creating your first AI agent
-              </p>
+              </CardDescription>
               <Button onClick={() => router.push("/agents/new")}>
+                <Plus className="mr-2 h-4 w-4" />
                 Create Your First Agent
               </Button>
             </div>
-          </CardBody>
+          </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {agents.map((agent) => (
             <Card
               key={agent._id}
-              className="cursor-pointer hover:shadow-lg transition-shadow"
-              onClick={() =>
-                router.push(`/agents/${agent.agentId}`)
-              }
+              className="cursor-pointer hover:shadow-lg transition-all hover:border-primary/50"
+              onClick={() => router.push(`/agents/${agent.agentId}`)}
             >
-              <CardBody>
-                <div className="flex items-start justify-between mb-3">
+              <CardHeader>
+                <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                      {agent.name}
-                    </h3>
+                    <CardTitle className="text-xl mb-1">{agent.name}</CardTitle>
                     {agent.description && (
-                      <p className="text-sm text-gray-600 line-clamp-2">
+                      <CardDescription className="line-clamp-2">
                         {agent.description}
-                      </p>
+                      </CardDescription>
                     )}
                   </div>
-                  <span
-                    className={`ml-2 px-2 py-1 text-xs font-medium rounded-full ${
+                  <Badge
+                    variant={
                       agent.status === "active"
-                        ? "bg-green-100 text-green-700"
+                        ? "default"
                         : agent.status === "draft"
-                        ? "bg-yellow-100 text-yellow-700"
-                        : "bg-gray-100 text-gray-700"
-                    }`}
+                        ? "secondary"
+                        : "outline"
+                    }
+                    className="ml-2"
                   >
                     {agent.status}
-                  </span>
+                  </Badge>
                 </div>
-
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center text-gray-600">
-                    <span className="font-medium mr-2">Type:</span>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 text-sm">
+                  <div className="flex items-center text-muted-foreground">
+                    <Bot className="mr-2 h-4 w-4" />
                     <span className="capitalize">{agent.type}</span>
                   </div>
-                  <div className="flex items-center text-gray-600">
-                    <span className="font-medium mr-2">Conversations:</span>
-                    <span>{agent.metrics.totalConversations}</span>
+                  <div className="flex items-center text-muted-foreground">
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    <span>{agent.metrics.totalConversations} conversations</span>
                   </div>
                   {agent.metrics.avgResponseTime > 0 && (
-                    <div className="flex items-center text-gray-600">
-                      <span className="font-medium mr-2">Avg Response:</span>
-                      <span>{agent.metrics.avgResponseTime}ms</span>
+                    <div className="flex items-center text-muted-foreground">
+                      <Zap className="mr-2 h-4 w-4" />
+                      <span>{agent.metrics.avgResponseTime}ms avg</span>
                     </div>
                   )}
                 </div>
-              </CardBody>
+              </CardContent>
             </Card>
           ))}
         </div>
