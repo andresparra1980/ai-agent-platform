@@ -15,6 +15,7 @@ import {
 import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
 import { useState } from "react";
+import { MessageSquare } from "lucide-react";
 
 export default function ConversationsPage() {
   const [filters, setFilters] = useState<ConversationFilters>({});
@@ -29,10 +30,13 @@ export default function ConversationsPage() {
   }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Conversations</h1>
-        <p className="mt-2 text-gray-600">
+        <div className="flex items-center gap-3 mb-2">
+          <MessageSquare className="h-8 w-8 text-primary" />
+          <h1 className="text-3xl font-bold tracking-tight">Conversations</h1>
+        </div>
+        <p className="mt-2 text-muted-foreground">
           View and manage all customer conversations across your agents
         </p>
       </div>

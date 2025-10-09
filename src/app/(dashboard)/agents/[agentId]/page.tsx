@@ -10,14 +10,13 @@ import { useQuery, useMutation } from "convex/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
-import {
-  Button,
-  Loading,
-  Card,
-  CardBody,
-  CardHeader,
-} from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Loading } from "@/components/ui/loading";
 import { ConfigEditor, AgentConfig } from "@/components/agents/ConfigEditor";
+import { ArrowLeft, Settings, Trash2, Power, PowerOff, Bot, Zap, MessageSquare } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function AgentDetailsPage({
   params,
@@ -100,97 +99,113 @@ export default function AgentDetailsPage({
     }
   };
 
-  const statusColors = {
-    active: "bg-green-100 text-green-700",
-    draft: "bg-yellow-100 text-yellow-700",
-    inactive: "bg-gray-100 text-gray-700",
-  };
-
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex items-start justify-between">
-        <div className="flex-1">
-          <div className="flex items-center space-x-3">
-            <h1 className="text-2xl font-bold text-gray-900">{agent.name}</h1>
-            <span
-              className={`px-3 py-1 text-sm font-medium rounded-full ${
-                statusColors[agent.status]
-              }`}
-            >
-              {agent.status}
-            </span>
-          </div>
-          {agent.description && (
-            <p className="mt-2 text-gray-600">{agent.description}</p>
-          )}
-          <div className="mt-2 flex items-center space-x-4 text-sm text-gray-500">
-            <span>Type: <span className="capitalize">{agent.type}</span></span>
-            <span>•</span>
-            <span>Version: {agent.currentConfigVersion}</span>
-            <span>•</span>
-            <span>
-              Conversations: {agent.metrics.totalConversations}
-            </span>
-          </div>
-        </div>
+      <div className="mb-8">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/agents")}
+          className="mb-4"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Agents
+        </Button>
 
-        <div className="flex items-center space-x-3">
-          <Button
-            variant="secondary"
-            onClick={() => router.push("/dashboard/agents")}
-          >
-            Back to List
-          </Button>
-          {agent.status === "draft" ? (
-            <Button
-              onClick={handleStatusToggle}
-              loading={statusLoading}
-              disabled={statusLoading}
-            >
-              Activate
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-3xl font-bold tracking-tight">{agent.name}</h1>
+              <Badge
+                variant={
+                  agent.status === "active"
+                    ? "default"
+                    : agent.status === "draft"
+                    ? "secondary"
+                    : "outline"
+                }
+              >
+                {agent.status}
+              </Badge>
+            </div>
+            {agent.description && (
+              <p className="mt-2 text-muted-foreground">{agent.description}</p>
+            )}
+            <div className="mt-4 flex items-center gap-6 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <Bot className="h-4 w-4" />
+                <span className="capitalize">{agent.type}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Settings className="h-4 w-4" />
+                <span>Version {agent.currentConfigVersion}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MessageSquare className="h-4 w-4" />
+                <span>{agent.metrics.totalConversations} conversations</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {agent.status === "draft" ? (
+              <Button
+                onClick={handleStatusToggle}
+                loading={statusLoading}
+                disabled={statusLoading}
+              >
+                <Power className="mr-2 h-4 w-4" />
+                Activate
+              </Button>
+            ) : agent.status === "active" ? (
+              <Button
+                variant="outline"
+                onClick={handleStatusToggle}
+                loading={statusLoading}
+                disabled={statusLoading}
+              >
+                <PowerOff className="mr-2 h-4 w-4" />
+                Deactivate
+              </Button>
+            ) : null}
+            <Button variant="destructive" onClick={handleDelete}>
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
             </Button>
-          ) : agent.status === "active" ? (
-            <Button
-              variant="secondary"
-              onClick={handleStatusToggle}
-              loading={statusLoading}
-              disabled={statusLoading}
-            >
-              Deactivate
-            </Button>
-          ) : null}
-          <Button variant="danger" onClick={handleDelete}>
-            Delete
-          </Button>
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
-          <p className="text-sm text-red-600">{error}</p>
-        </div>
+        <Card className="mb-6 border-destructive">
+          <CardContent className="pt-6">
+            <p className="text-sm text-destructive">{error}</p>
+          </CardContent>
+        </Card>
       )}
 
       {/* Configuration */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Configuration
-            </h2>
+            <div>
+              <CardTitle>Configuration</CardTitle>
+              <CardDescription>Manage your agent's behavior and settings</CardDescription>
+            </div>
             {!editingConfig && (
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={() => setEditingConfig(true)}
               >
-                Edit Configuration
+                <Settings className="mr-2 h-4 w-4" />
+                Edit
               </Button>
             )}
           </div>
         </CardHeader>
-        <CardBody>
+        <CardContent>
           {editingConfig ? (
             <ConfigEditor
               initialConfig={config.config}
@@ -202,25 +217,25 @@ export default function AgentDetailsPage({
             <div className="space-y-6">
               {/* Language & Personality */}
               <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-3">
+                <h3 className="text-sm font-semibold mb-4">
                   Language & Personality
                 </h3>
-                <dl className="grid grid-cols-2 gap-4">
+                <dl className="grid grid-cols-3 gap-4">
                   <div>
-                    <dt className="text-sm text-gray-600">Language</dt>
-                    <dd className="mt-1 text-sm font-medium text-gray-900 uppercase">
+                    <dt className="text-sm text-muted-foreground">Language</dt>
+                    <dd className="mt-1 text-sm font-medium uppercase">
                       {config.config.language}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-600">Tone</dt>
-                    <dd className="mt-1 text-sm font-medium text-gray-900 capitalize">
+                    <dt className="text-sm text-muted-foreground">Tone</dt>
+                    <dd className="mt-1 text-sm font-medium capitalize">
                       {config.config.personality.tone}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-600">Verbosity</dt>
-                    <dd className="mt-1 text-sm font-medium text-gray-900 capitalize">
+                    <dt className="text-sm text-muted-foreground">Verbosity</dt>
+                    <dd className="mt-1 text-sm font-medium capitalize">
                       {config.config.personality.verbosity}
                     </dd>
                   </div>
@@ -228,26 +243,26 @@ export default function AgentDetailsPage({
               </div>
 
               {/* AI Model */}
-              <div className="pt-6 border-t border-gray-200">
-                <h3 className="text-sm font-medium text-gray-500 mb-3">
+              <div className="pt-6 border-t">
+                <h3 className="text-sm font-semibold mb-4">
                   AI Model Settings
                 </h3>
-                <dl className="grid grid-cols-2 gap-4">
+                <dl className="grid grid-cols-3 gap-4">
                   <div>
-                    <dt className="text-sm text-gray-600">Model</dt>
-                    <dd className="mt-1 text-sm font-medium text-gray-900">
+                    <dt className="text-sm text-muted-foreground">Model</dt>
+                    <dd className="mt-1 text-sm font-medium">
                       {config.config.model.modelName}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-600">Temperature</dt>
-                    <dd className="mt-1 text-sm font-medium text-gray-900">
+                    <dt className="text-sm text-muted-foreground">Temperature</dt>
+                    <dd className="mt-1 text-sm font-medium">
                       {config.config.model.temperature}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-600">Max Tokens</dt>
-                    <dd className="mt-1 text-sm font-medium text-gray-900">
+                    <dt className="text-sm text-muted-foreground">Max Tokens</dt>
+                    <dd className="mt-1 text-sm font-medium">
                       {config.config.model.maxTokens}
                     </dd>
                   </div>
@@ -256,18 +271,18 @@ export default function AgentDetailsPage({
 
               {/* System Prompt */}
               {config.config.systemPrompt && (
-                <div className="pt-6 border-t border-gray-200">
-                  <h3 className="text-sm font-medium text-gray-500 mb-2">
+                <div className="pt-6 border-t">
+                  <h3 className="text-sm font-semibold mb-2">
                     System Prompt
                   </h3>
-                  <p className="text-sm text-gray-700 whitespace-pre-wrap bg-gray-50 p-4 rounded-md">
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap bg-muted p-4 rounded-md">
                     {config.config.systemPrompt}
                   </p>
                 </div>
               )}
             </div>
           )}
-        </CardBody>
+        </CardContent>
       </Card>
     </div>
   );

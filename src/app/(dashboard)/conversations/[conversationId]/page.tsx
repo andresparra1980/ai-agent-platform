@@ -10,8 +10,12 @@
 import { useQuery } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
 import { MessageThread } from "@/components/conversations/MessageThread";
-import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Bot, User, Clock, MessageSquare, Zap } from "lucide-react";
 import { use } from "react";
+import { useRouter } from "next/navigation";
 
 interface ConversationDetailPageProps {
   params: Promise<{
@@ -23,6 +27,7 @@ export default function ConversationDetailPage({
   params,
 }: ConversationDetailPageProps) {
   const { conversationId } = use(params);
+  const router = useRouter();
 
   const conversationData = useQuery(api.conversations.get, {
     conversationId,
@@ -30,26 +35,24 @@ export default function ConversationDetailPage({
 
   if (conversationData === undefined) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="text-center">Loading conversation...</div>
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4 animate-pulse" />
+          <p className="text-muted-foreground">Loading conversation...</p>
+        </div>
       </div>
     );
   }
 
   if (!conversationData) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="text-center text-gray-500">
-          Conversation not found
-        </div>
-        <div className="mt-4 text-center">
-          <Link
-            href="/conversations"
-            className="text-blue-600 hover:underline"
-          >
-            ← Back to conversations
-          </Link>
-        </div>
+      <div className="flex flex-col items-center justify-center h-64">
+        <MessageSquare className="h-16 w-16 text-muted-foreground mb-4" />
+        <p className="text-muted-foreground mb-4">Conversation not found</p>
+        <Button variant="outline" onClick={() => router.push("/conversations")}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to conversations
+        </Button>
       </div>
     );
   }
@@ -57,111 +60,136 @@ export default function ConversationDetailPage({
   const { conversation, messages, agent } = conversationData;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div>
       {/* Header */}
-      <div className="mb-6">
-        <Link
-          href="/conversations"
-          className="text-blue-600 hover:underline mb-2 inline-block"
+      <div className="mb-8">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/conversations")}
+          className="mb-4"
         >
-          ← Back to conversations
-        </Link>
-        <h1 className="text-3xl font-bold text-gray-900">Conversation Details</h1>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Conversations
+        </Button>
+        <h1 className="text-3xl font-bold tracking-tight">Conversation Details</h1>
       </div>
 
       {/* Conversation Info Card */}
-      <div className="bg-white border rounded-lg p-6 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <div className="text-sm font-medium text-gray-500">Agent</div>
-            <div className="mt-1 text-lg font-medium text-gray-900">
-              {agent.name}
+      <Card className="mb-6">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>Conversation Information</CardTitle>
+            <Badge
+              variant={
+                conversation.status === "active"
+                  ? "default"
+                  : conversation.status === "closed"
+                  ? "secondary"
+                  : "outline"
+              }
+            >
+              {conversation.status}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="flex items-start gap-3">
+              <Bot className="h-5 w-5 text-primary mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-muted-foreground">Agent</div>
+                <div className="mt-1 font-medium">
+                  {agent.name}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <User className="h-5 w-5 text-primary mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-muted-foreground">Customer</div>
+                <div className="mt-1 font-medium">
+                  {conversation.customerId}
+                </div>
+                {conversation.channelMetadata?.username && (
+                  <div className="text-sm text-muted-foreground">
+                    @{conversation.channelMetadata.username}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <MessageSquare className="h-5 w-5 text-primary mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-muted-foreground">Channel</div>
+                <div className="mt-1 font-medium capitalize">
+                  {conversation.channelType}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <MessageSquare className="h-5 w-5 text-primary mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-muted-foreground">Messages</div>
+                <div className="mt-1 text-2xl font-bold">
+                  {conversation.messageCount}
+                </div>
+              </div>
             </div>
           </div>
 
-          <div>
-            <div className="text-sm font-medium text-gray-500">Customer</div>
-            <div className="mt-1 text-lg font-medium text-gray-900">
-              {conversation.customerId}
+          <div className="mt-6 pt-6 border-t grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="flex items-start gap-3">
+              <Clock className="h-5 w-5 text-primary mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-muted-foreground">Started</div>
+                <div className="mt-1 text-sm">
+                  {new Date(conversation.startedAt).toLocaleString()}
+                </div>
+              </div>
             </div>
-            {conversation.channelMetadata?.username && (
-              <div className="text-sm text-gray-600">
-                @{conversation.channelMetadata.username}
+
+            <div className="flex items-start gap-3">
+              <Clock className="h-5 w-5 text-primary mt-0.5" />
+              <div>
+                <div className="text-sm font-medium text-muted-foreground">
+                  Last Message
+                </div>
+                <div className="mt-1 text-sm">
+                  {new Date(conversation.lastMessageAt).toLocaleString()}
+                </div>
+              </div>
+            </div>
+
+            {conversation.avgResponseTime > 0 && (
+              <div className="flex items-start gap-3">
+                <Zap className="h-5 w-5 text-primary mt-0.5" />
+                <div>
+                  <div className="text-sm font-medium text-muted-foreground">
+                    Avg Response Time
+                  </div>
+                  <div className="mt-1 text-sm">
+                    {(conversation.avgResponseTime / 1000).toFixed(1)}s
+                  </div>
+                </div>
               </div>
             )}
           </div>
-
-          <div>
-            <div className="text-sm font-medium text-gray-500">Status</div>
-            <div className="mt-1">
-              <span
-                className={`inline-block px-3 py-1 text-sm rounded-full ${
-                  conversation.status === "active"
-                    ? "bg-green-100 text-green-800"
-                    : conversation.status === "closed"
-                    ? "bg-gray-100 text-gray-800"
-                    : "bg-yellow-100 text-yellow-800"
-                }`}
-              >
-                {conversation.status}
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <div className="text-sm font-medium text-gray-500">Channel</div>
-            <div className="mt-1 text-lg font-medium text-gray-900 capitalize">
-              {conversation.channelType}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 pt-4 border-t grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <div className="text-sm font-medium text-gray-500">Started</div>
-            <div className="mt-1 text-sm text-gray-900">
-              {new Date(conversation.startedAt).toLocaleString()}
-            </div>
-          </div>
-
-          <div>
-            <div className="text-sm font-medium text-gray-500">
-              Last Message
-            </div>
-            <div className="mt-1 text-sm text-gray-900">
-              {new Date(conversation.lastMessageAt).toLocaleString()}
-            </div>
-          </div>
-
-          {conversation.avgResponseTime > 0 && (
-            <div>
-              <div className="text-sm font-medium text-gray-500">
-                Avg Response Time
-              </div>
-              <div className="mt-1 text-sm text-gray-900">
-                {(conversation.avgResponseTime / 1000).toFixed(1)}s
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-4 pt-4 border-t">
-          <div className="text-sm font-medium text-gray-500">Message Count</div>
-          <div className="mt-1 text-2xl font-bold text-gray-900">
-            {conversation.messageCount}
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Message Thread */}
-      <div className="bg-white border rounded-lg">
-        <div className="border-b p-4">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Message History
-          </h2>
-        </div>
-        <MessageThread messages={messages} agentName={agent.name} />
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Message History</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <MessageThread messages={messages} agentName={agent.name} />
+        </CardContent>
+      </Card>
     </div>
   );
 }
