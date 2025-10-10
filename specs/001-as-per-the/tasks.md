@@ -202,13 +202,13 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 
 ### Implementation for User Story 4
 
-- [ ] T078 [P] [US4] Implement admin.getOrganizationStats query in convex/admin.ts
-- [ ] T079 [P] [US4] Add metrics aggregation for agent performance in convex/agents.ts
-- [ ] T080 [US4] Add conversation count tracking (update on message creation)
-- [ ] T081 [US4] Add average response time calculation (update on agent response)
-- [ ] T082 [US4] Implement date range filtering for conversations in convex/conversations.ts
-- [ ] T083 [P] [US4] Implement customer filtering for conversations in convex/conversations.ts
-- [ ] T084 [P] [US4] Implement pagination for conversation list in convex/conversations.ts
+- [x] T078 [P] [US4] Implement admin.getOrganizationStats query in convex/admin.ts
+- [x] T079 [P] [US4] Add metrics aggregation for agent performance in convex/agents.ts
+- [x] T080 [US4] Add conversation count tracking (update on message creation)
+- [x] T081 [US4] Add average response time calculation (update on agent response)
+- [x] T082 [US4] Implement date range filtering for conversations in convex/conversations.ts
+- [x] T083 [P] [US4] Implement customer filtering for conversations in convex/conversations.ts
+- [x] T084 [P] [US4] Implement pagination for conversation list in convex/conversations.ts
 - [ ] T085 [US4] Create agent dashboard page in src/app/(dashboard)/agents/[agentId]/dashboard/page.tsx
 - [ ] T086 [P] [US4] Build metrics summary component in src/components/agents/MetricsSummary.tsx
 - [ ] T087 [P] [US4] Build conversation playback component in src/components/conversations/ConversationPlayback.tsx

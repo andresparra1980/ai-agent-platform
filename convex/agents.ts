@@ -570,6 +570,106 @@ export const deleteAgent = mutation({
 });
 
 /**
+ * T079: Get agent performance metrics
+ * Returns aggregated metrics for a specific agent
+ */
+export const getAgentMetrics = query({
+  args: {
+    agentId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const { organizationId } = await requireAuth(ctx);
+
+    // Validate agent exists and belongs to organization
+    const agent = await ctx.db
+      .query("agents")
+      .withIndex("by_agent_id", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .first();
+
+    if (!agent) {
+      throw notFoundError("Agent", args.agentId);
+    }
+
+    // Get all conversations for this agent
+    const conversations = await ctx.db
+      .query("conversations")
+      .withIndex("by_organization_agent", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .collect();
+
+    // Get all messages for this agent's conversations
+    const conversationIds = conversations.map(c => c.conversationId);
+    const allMessages = await ctx.db
+      .query("messages")
+      .filter((q) => q.eq(q.field("organizationId"), organizationId))
+      .collect();
+
+    const messages = allMessages.filter(m => conversationIds.includes(m.conversationId));
+
+    // Calculate metrics
+    const activeConversations = conversations.filter(c => c.status === "active").length;
+    const closedConversations = conversations.filter(c => c.status === "closed").length;
+
+    const agentMessages = messages.filter(m => m.sender === "agent" && m.agentMetadata);
+    const userMessages = messages.filter(m => m.sender === "user");
+
+    // Average response time
+    const avgResponseTime = agentMessages.length > 0
+      ? agentMessages.reduce((sum, m) => sum + (m.agentMetadata?.latency || 0), 0) / agentMessages.length
+      : 0;
+
+    // Token usage
+    const totalPromptTokens = agentMessages.reduce((sum, m) => sum + (m.agentMetadata?.promptTokens || 0), 0);
+    const totalCompletionTokens = agentMessages.reduce((sum, m) => sum + (m.agentMetadata?.completionTokens || 0), 0);
+
+    // Messages per conversation
+    const avgMessagesPerConversation = conversations.length > 0
+      ? messages.length / conversations.length
+      : 0;
+
+    // Recent activity (last 7 days)
+    const now = Date.now();
+    const sevenDaysAgo = now - (7 * 24 * 60 * 60 * 1000);
+    const recentConversations = conversations.filter(c => c.startedAt > sevenDaysAgo);
+    const recentMessages = messages.filter(m => m.timestamp > sevenDaysAgo);
+
+    return {
+      agent: {
+        id: agent.agentId,
+        name: agent.name,
+        status: agent.status,
+        currentConfigVersion: agent.currentConfigVersion,
+      },
+      conversations: {
+        total: conversations.length,
+        active: activeConversations,
+        closed: closedConversations,
+        archived: conversations.filter(c => c.status === "archived").length,
+      },
+      messages: {
+        total: messages.length,
+        userMessages: userMessages.length,
+        agentMessages: agentMessages.length,
+        avgPerConversation: Math.round(avgMessagesPerConversation * 100) / 100,
+      },
+      performance: {
+        avgResponseTime: Math.round(avgResponseTime),
+        totalPromptTokens,
+        totalCompletionTokens,
+        totalTokens: totalPromptTokens + totalCompletionTokens,
+      },
+      recentActivity: {
+        conversations: recentConversations.length,
+        messages: recentMessages.length,
+      },
+    };
+  },
+});
+
+/**
  * T070: Get config version history for an agent
  * Returns all historical config versions sorted by version (newest first)
  */
