@@ -29,7 +29,8 @@ export const convex = new ConvexReactClient(
  * @param token - WorkOS session token
  */
 export function setConvexAuth(token: string) {
-  convex.setAuth(token);
+  // Convex expects an AuthTokenFetcher: () => Promise<string | null>
+  convex.setAuth(async () => token);
 }
 
 /**

@@ -193,8 +193,8 @@ http.route({
  * For now, we'll return the first active Telegram-enabled agent we find
  */
 async function findAgentForTelegramBot(
-  ctx: any,
-  chatId: number
+  _ctx: any,
+  _chatId: number
 ): Promise<{
   organizationId: string;
   agentId: string;

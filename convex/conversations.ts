@@ -12,11 +12,10 @@ import { query, mutation } from "./_generated/server";
 import { requireAuth } from "./auth";
 import {
   notFoundError,
-  validationError,
   validateRequired,
   validateStringLength,
 } from "./lib/errors";
-import { Doc, Id } from "./_generated/dataModel";
+ 
 
 // ============================================================================
 // QUERIES

@@ -4,7 +4,6 @@
  * Handles user onboarding and profile management.
  */
 
-import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
 /**

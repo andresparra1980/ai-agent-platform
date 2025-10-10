@@ -10,7 +10,7 @@
  * npx convex run seed:cleanupTestData
  */
 
-import { mutation, internalMutation } from "./_generated/server";
+import { mutation } from "./_generated/server";
 import { v } from "convex/values";
 
 /**
@@ -23,7 +23,7 @@ export const createTestOrganizations = mutation({
     const now = Date.now();
 
     // Create Organization A
-    const orgA = await ctx.db.insert("organizations", {
+    const _orgA = await ctx.db.insert("organizations", {
       organizationId: "org_test_alpha_001",
       name: "Alpha Test Organization",
       createdAt: now,
@@ -34,7 +34,7 @@ export const createTestOrganizations = mutation({
     });
 
     // Create Organization B
-    const orgB = await ctx.db.insert("organizations", {
+    const _orgB = await ctx.db.insert("organizations", {
       organizationId: "org_test_beta_002",
       name: "Beta Test Organization",
       createdAt: now,
@@ -45,7 +45,7 @@ export const createTestOrganizations = mutation({
     });
 
     // Create test users for each org
-    const userA = await ctx.db.insert("users", {
+    const _userA = await ctx.db.insert("users", {
       userId: "user_alpha_001",
       organizationId: "org_test_alpha_001",
       email: "admin@alpha-test.com",
@@ -55,7 +55,7 @@ export const createTestOrganizations = mutation({
       lastLoginAt: now,
     });
 
-    const userB = await ctx.db.insert("users", {
+    const _userB = await ctx.db.insert("users", {
       userId: "user_beta_001",
       organizationId: "org_test_beta_002",
       email: "admin@beta-test.com",
@@ -294,7 +294,7 @@ export const cleanupTestData = mutation({
         )
       );
 
-    let deletedCount = {
+    const deletedCount = {
       organizations: 0,
       users: 0,
       agents: 0,

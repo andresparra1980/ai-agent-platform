@@ -16,7 +16,6 @@ export { Select } from "./select";
 export type { SelectProps } from "./select";
 
 export { Card, CardHeader, CardBody, CardFooter } from "./card";
-export type { CardProps } from "./card";
 
 export { Loading, LoadingPage } from "./loading";
 export type { LoadingProps } from "./loading";

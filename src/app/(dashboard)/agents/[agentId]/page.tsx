@@ -29,9 +29,11 @@ export default function AgentDetailsPage({
 
   // Query agent data
   const result = useQuery(api.agents.get, { agentId });
+  const configHistory = useQuery(api.agents.getConfigHistory, { agentId }); // T070: Config version history
   const updateConfig = useMutation(api.agents.updateConfig);
   const updateStatus = useMutation(api.agents.updateStatus);
   const deleteAgent = useMutation(api.agents.deleteAgent);
+  const rollbackConfig = useMutation(api.agents.rollbackConfig); // T071: Rollback functionality
 
   const [configLoading, setConfigLoading] = useState(false);
   const [statusLoading, setStatusLoading] = useState(false);
@@ -96,6 +98,30 @@ export default function AgentDetailsPage({
       router.push("/dashboard/agents");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete agent");
+    }
+  };
+
+  // T071: Handle config rollback
+  const handleRollback = async (targetVersion: number) => {
+    if (
+      !confirm(
+        `Are you sure you want to rollback to version ${targetVersion}? This will affect active conversations.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const result = await rollbackConfig({ agentId, targetVersion });
+      if (result.affectedConversations > 0) {
+        alert(
+          `Successfully rolled back to version ${targetVersion}. ${result.affectedConversations} active conversations will use this config.`
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to rollback config"
+      );
     }
   };
 
@@ -284,6 +310,69 @@ export default function AgentDetailsPage({
           )}
         </CardContent>
       </Card>
+
+      {/* T070: Config Version History */}
+      {configHistory && configHistory.history.length > 1 && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Configuration History</CardTitle>
+            <CardDescription>
+              Version history and rollback options
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {configHistory.history.map((version) => (
+                <div
+                  key={version.version}
+                  className={`flex items-center justify-between p-4 rounded-lg border ${
+                    version.isCurrent
+                      ? "border-blue-500 bg-blue-50"
+                      : "border-gray-200"
+                  }`}
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-semibold">Version {version.version}</h4>
+                      {version.isCurrent && (
+                        <Badge variant="default">Current</Badge>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Created{" "}
+                      {new Date(version.createdAt).toLocaleString()}
+                      {" by "}
+                      {version.createdBy}
+                    </p>
+                    <div className="mt-2 text-sm">
+                      <span className="text-muted-foreground">Model: </span>
+                      <span className="font-medium">
+                        {version.config.model.modelName}
+                      </span>
+                      <span className="mx-2 text-muted-foreground">•</span>
+                      <span className="text-muted-foreground">Language: </span>
+                      <span className="font-medium uppercase">
+                        {version.config.language}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    {!version.isCurrent && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleRollback(version.version)}
+                      >
+                        Rollback
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

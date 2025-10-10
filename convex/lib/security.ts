@@ -7,7 +7,7 @@
  */
 
 import { QueryCtx, MutationCtx } from "../_generated/server";
-import { requireAuth, verifyOrganizationAccess } from "../auth";
+import { requireAuth } from "../auth";
 import { unauthorizedError } from "./errors";
 
 /**

@@ -11,7 +11,7 @@ import { Doc } from "../_generated/dataModel";
 import { OrchestratorConfig, normalizeModelName } from "./orchestrator";
 
 /**
- * Load agent configuration and convert to LangChain format
+ * T074, T075: Load agent configuration and convert to LangChain format
  *
  * @param agentConfig - Agent configuration from Convex
  * @returns LangChain orchestrator configuration
@@ -28,7 +28,9 @@ export function loadAgentConfig(agentConfig: Doc<"agentConfigs">): OrchestratorC
     personality: {
       tone: config.personality.tone,
       verbosity: config.personality.verbosity,
+      traits: config.personality.traits, // T074: Custom personality traits
     },
+    customRules: config.customRules, // T074: Simple custom rules
     rules: config.rules,
     responseTemplates: config.responseTemplates,
   };

@@ -103,18 +103,28 @@ export default defineSchema({
       personality: v.object({
         tone: v.union(v.literal("formal"), v.literal("casual")),
         verbosity: v.union(v.literal("concise"), v.literal("detailed")),
+        traits: v.optional(v.array(v.string())), // T068: Custom personality traits
       }),
       systemPrompt: v.string(), // Base system prompt for LangChain
+      customRules: v.optional(v.array(v.string())), // T066: Simple custom business rules
       rules: v.array(
         v.object({
           type: v.string(), // "business_hours", "custom_rule", etc.
           value: v.string(), // Rule-specific data
           enabled: v.boolean(),
+          timeRestriction: v.optional(v.object({ // T072: Time restrictions for rules
+            startHour: v.number(),
+            endHour: v.number(),
+            timezone: v.optional(v.string()),
+            daysOfWeek: v.optional(v.array(v.number())),
+          })),
         })
       ),
       responseTemplates: v.object({
         greeting: v.optional(v.string()),
         farewell: v.optional(v.string()),
+        error: v.optional(v.string()), // T067: Error template
+        unavailable: v.optional(v.string()), // T067: Unavailable template
         fallback: v.optional(v.string()),
       }),
       allowedActions: v.array(v.string()), // ["answer_questions", "take_orders"]

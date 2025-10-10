@@ -12,7 +12,6 @@ import {
   notFoundError,
   validationError,
   alreadyExistsError,
-  validateRequired,
   validateStringLength,
   validateNumberRange,
 } from "./lib/errors";
@@ -193,7 +192,7 @@ export const create = mutation({
     const now = Date.now();
 
     // Create initial configuration (version 1)
-    const configId = await ctx.db.insert("agentConfigs", {
+    const _configId = await ctx.db.insert("agentConfigs", {
       organizationId,
       agentId,
       version: 1,
@@ -258,15 +257,23 @@ export const updateConfig = mutation({
         v.object({
           tone: v.optional(v.union(v.literal("formal"), v.literal("casual"))),
           verbosity: v.optional(v.union(v.literal("concise"), v.literal("detailed"))),
+          traits: v.optional(v.array(v.string())), // T068: Custom personality traits
         })
       ),
       systemPrompt: v.optional(v.string()),
+      customRules: v.optional(v.array(v.string())), // T066: Simple custom rules
       rules: v.optional(
         v.array(
           v.object({
             type: v.string(),
             value: v.string(),
             enabled: v.boolean(),
+            timeRestriction: v.optional(v.object({ // T072: Time restrictions
+              startHour: v.number(),
+              endHour: v.number(),
+              timezone: v.optional(v.string()),
+              daysOfWeek: v.optional(v.array(v.number())),
+            })),
           })
         )
       ),
@@ -274,6 +281,8 @@ export const updateConfig = mutation({
         v.object({
           greeting: v.optional(v.string()),
           farewell: v.optional(v.string()),
+          error: v.optional(v.string()), // T067: Error template
+          unavailable: v.optional(v.string()), // T067: Unavailable template
           fallback: v.optional(v.string()),
         })
       ),
@@ -334,9 +343,13 @@ export const updateConfig = mutation({
         },
       }),
       ...(args.config.systemPrompt && { systemPrompt: args.config.systemPrompt }),
+      ...(args.config.customRules && { customRules: args.config.customRules }), // T066
       ...(args.config.rules && { rules: args.config.rules }),
       ...(args.config.responseTemplates && {
-        responseTemplates: args.config.responseTemplates,
+        responseTemplates: {
+          ...currentConfig.config.responseTemplates,
+          ...args.config.responseTemplates,
+        },
       }),
       ...(args.config.allowedActions && { allowedActions: args.config.allowedActions }),
       ...(args.config.model && {
@@ -392,6 +405,26 @@ export const updateConfig = mutation({
       updatedAt: now,
     });
 
+    // T076: Audit log config change
+    console.log("[AUDIT] Agent config updated:", {
+      organizationId,
+      agentId: args.agentId,
+      userId,
+      oldVersion: agent.currentConfigVersion,
+      newVersion,
+      timestamp: new Date().toISOString(),
+      changes: {
+        language: args.config.language !== undefined,
+        personality: args.config.personality !== undefined,
+        systemPrompt: args.config.systemPrompt !== undefined,
+        customRules: args.config.customRules !== undefined,
+        rules: args.config.rules !== undefined,
+        responseTemplates: args.config.responseTemplates !== undefined,
+        model: args.config.model !== undefined,
+        memory: args.config.memory !== undefined,
+      },
+    });
+
     // Count active conversations for this agent
     const activeConversations = await ctx.db
       .query("conversations")
@@ -400,6 +433,18 @@ export const updateConfig = mutation({
       )
       .filter((q) => q.eq(q.field("status"), "active"))
       .collect();
+
+    // T077: Log notification about affected conversations
+    if (activeConversations.length > 0) {
+      console.log("[NOTIFY] Active conversations affected by config change:", {
+        organizationId,
+        agentId: args.agentId,
+        affectedConversationIds: activeConversations.map(c => c.conversationId),
+        count: activeConversations.length,
+        newConfigVersion: newVersion,
+        message: `${activeConversations.length} active conversation(s) will use the new config (v${newVersion})`,
+      });
+    }
 
     return {
       newConfigVersion: newVersion,
@@ -520,6 +565,136 @@ export const deleteAgent = mutation({
     return {
       success: true,
       archivedConversations: archivedCount,
+    };
+  },
+});
+
+/**
+ * T070: Get config version history for an agent
+ * Returns all historical config versions sorted by version (newest first)
+ */
+export const getConfigHistory = query({
+  args: {
+    agentId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const { organizationId } = await requireAuth(ctx);
+
+    // Validate agent exists and belongs to organization
+    const agent = await ctx.db
+      .query("agents")
+      .withIndex("by_agent_id", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .first();
+
+    if (!agent) {
+      throw notFoundError("Agent", args.agentId);
+    }
+
+    // Get all config versions for this agent
+    const configs = await ctx.db
+      .query("agentConfigs")
+      .withIndex("by_agent", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .collect();
+
+    // Sort by version (newest first)
+    configs.sort((a, b) => b.version - a.version);
+
+    return {
+      currentVersion: agent.currentConfigVersion,
+      history: configs.map((config) => ({
+        version: config.version,
+        createdAt: config.createdAt,
+        createdBy: config.createdBy,
+        config: config.config,
+        isCurrent: config.version === agent.currentConfigVersion,
+      })),
+    };
+  },
+});
+
+/**
+ * T071: Rollback agent config to a previous version
+ * Sets the agent's current config version to a previous version
+ * Note: This does NOT create a new version, just switches the pointer
+ */
+export const rollbackConfig = mutation({
+  args: {
+    agentId: v.string(),
+    targetVersion: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const { organizationId } = await requireAuth(ctx);
+
+    // Validate agent exists and belongs to organization
+    const agent = await ctx.db
+      .query("agents")
+      .withIndex("by_agent_id", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .first();
+
+    if (!agent) {
+      throw notFoundError("Agent", args.agentId);
+    }
+
+    // Validate current version isn't already the target
+    if (agent.currentConfigVersion === args.targetVersion) {
+      throw validationError("Agent is already using this config version");
+    }
+
+    // Validate target config exists
+    const targetConfig = await ctx.db
+      .query("agentConfigs")
+      .withIndex("by_agent_version", (q) =>
+        q
+          .eq("organizationId", organizationId)
+          .eq("agentId", args.agentId)
+          .eq("version", args.targetVersion)
+      )
+      .first();
+
+    if (!targetConfig) {
+      throw notFoundError(
+        "Config version",
+        `Version ${args.targetVersion} not found`
+      );
+    }
+
+    const now = Date.now();
+
+    // Update agent to use target config version
+    await ctx.db.patch(agent._id, {
+      currentConfigVersion: args.targetVersion,
+      updatedAt: now,
+    });
+
+    // T076: Log the rollback event for audit trail
+    console.log("[AUDIT] Config rollback:", {
+      organizationId,
+      agentId: args.agentId,
+      fromVersion: agent.currentConfigVersion,
+      toVersion: args.targetVersion,
+      timestamp: new Date().toISOString(),
+    });
+
+    // Count active conversations affected
+    const activeConversations = await ctx.db
+      .query("conversations")
+      .withIndex("by_organization_agent", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .filter((q) => q.eq(q.field("status"), "active"))
+      .collect();
+
+    return {
+      success: true,
+      rolledBackFrom: agent.currentConfigVersion,
+      rolledBackTo: args.targetVersion,
+      affectedConversations: activeConversations.length,
     };
   },
 });

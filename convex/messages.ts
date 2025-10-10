@@ -16,7 +16,6 @@ import {
   validateRequired,
   validateStringLength,
 } from "./lib/errors";
-import { internal } from "./_generated/api";
 import { generateResponse } from "./langchain/orchestrator";
 import { loadConversationContext, validateContextWindowSize } from "./langchain/memory";
 import { loadAgentConfig } from "./langchain/config_loader";
@@ -104,7 +103,7 @@ export const sendAgentResponse = mutation({
       userMessageId: args.userMessageId,
     }, ["conversationId", "userMessageId"]);
 
-    const startTime = Date.now();
+    
 
     // Query conversation
     const conversation = await ctx.db

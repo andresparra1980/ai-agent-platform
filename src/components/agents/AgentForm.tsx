@@ -81,17 +81,29 @@ export function AgentForm({
       <div className="space-y-4">
         <h3 className="text-lg font-medium text-gray-900">Basic Information</h3>
 
-        <Input
-          label="Agent Name"
-          value={formData.name}
-          onChange={(e) =>
-            setFormData({ ...formData, name: e.target.value })
-          }
-          error={errors.name}
-          placeholder="e.g., Customer Support Bot"
-          required
-          disabled={loading}
-        />
+        <div className="w-full">
+          <label
+            htmlFor="agent-name"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Agent Name
+          </label>
+          <Input
+            id="agent-name"
+            value={formData.name}
+            onChange={(e) =>
+              setFormData({ ...formData, name: e.target.value })
+            }
+            placeholder="e.g., Customer Support Bot"
+            required
+            disabled={loading}
+            aria-invalid={!!errors.name}
+            className={errors.name ? "border-red-500 focus-visible:ring-red-500" : ""}
+          />
+          {errors.name && (
+            <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+          )}
+        </div>
 
         <Textarea
           label="Description"

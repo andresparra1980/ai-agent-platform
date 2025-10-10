@@ -177,20 +177,20 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 
 ### Implementation for User Story 3
 
-- [ ] T066 [P] [US3] Add custom rules editor to ConfigEditor component in src/components/agents/ConfigEditor.tsx
-- [ ] T067 [P] [US3] Add response templates editor to ConfigEditor component
-- [ ] T068 [P] [US3] Add personality traits editor to ConfigEditor component
-- [ ] T069 [US3] Add model selection dropdown with OpenRouter models in ConfigEditor component
-- [ ] T070 [US3] Implement config version history display in agent details page
-- [ ] T071 [US3] Add config rollback functionality in convex/agents.ts
-- [ ] T072 [US3] Add config validation for business rules (time restrictions, allowed actions)
-- [ ] T073 [US3] Add config schema validation with Zod in convex/lib/validation.ts
-- [ ] T074 [US3] Update LangChain orchestrator to apply custom rules from config
-- [ ] T075 [US3] Update LangChain orchestrator to use response templates from config
-- [ ] T076 [US3] Add config change audit logging in convex/agents.ts
-- [ ] T077 [US3] Add notification for active conversations when config changes
+- [x] T066 [P] [US3] Add custom rules editor to ConfigEditor component in src/components/agents/ConfigEditor.tsx
+- [x] T067 [P] [US3] Add response templates editor to ConfigEditor component
+- [x] T068 [P] [US3] Add personality traits editor to ConfigEditor component
+- [x] T069 [US3] Add model selection dropdown with OpenRouter models in ConfigEditor component
+- [x] T070 [US3] Implement config version history display in agent details page
+- [x] T071 [US3] Add config rollback functionality in convex/agents.ts
+- [x] T072 [US3] Add config validation for business rules (time restrictions, allowed actions)
+- [x] T073 [US3] Add config schema validation with Zod in convex/lib/validation.ts
+- [x] T074 [US3] Update LangChain orchestrator to apply custom rules from config
+- [x] T075 [US3] Update LangChain orchestrator to use response templates from config
+- [x] T076 [US3] Add config change audit logging in convex/agents.ts
+- [x] T077 [US3] Add notification for active conversations when config changes
 
-**Checkpoint**: Agent creators can fully customize agent behavior with versioning and rollback
+**Checkpoint**: ✅ Agent creators can fully customize agent behavior with versioning and rollback
 
 ---
 
