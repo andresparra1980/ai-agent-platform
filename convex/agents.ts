@@ -798,3 +798,128 @@ export const rollbackConfig = mutation({
     };
   },
 });
+
+/**
+ * T090: Get agent time-series metrics for charts
+ * Returns daily metrics for the last 30 days
+ */
+export const getAgentTimeSeries = query({
+  args: {
+    agentId: v.string(),
+    days: v.optional(v.number()), // Default to 30 days
+  },
+  handler: async (ctx, args) => {
+    const { organizationId } = await requireAuth(ctx);
+
+    // Validate agent exists and belongs to organization
+    const agent = await ctx.db
+      .query("agents")
+      .withIndex("by_agent_id", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .first();
+
+    if (!agent) {
+      throw notFoundError("Agent", args.agentId);
+    }
+
+    const daysToShow = args.days || 30;
+    const now = Date.now();
+    const startTime = now - (daysToShow * 24 * 60 * 60 * 1000);
+
+    // Get all conversations for this agent
+    const conversations = await ctx.db
+      .query("conversations")
+      .withIndex("by_organization_agent", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .collect();
+
+    // Get all messages for this agent's conversations
+    const conversationIds = conversations.map(c => c.conversationId);
+    const allMessages = await ctx.db
+      .query("messages")
+      .filter((q) => q.eq(q.field("organizationId"), organizationId))
+      .collect();
+
+    const messages = allMessages.filter(m =>
+      conversationIds.includes(m.conversationId) && m.timestamp > startTime
+    );
+
+    // Group data by day
+    const dailyData: Record<string, {
+      date: string;
+      conversations: number;
+      messages: number;
+      avgResponseTime: number;
+      totalTokens: number;
+      responseCount: number;
+      responseTimes: number[];
+    }> = {};
+
+    // Initialize all days
+    for (let i = 0; i < daysToShow; i++) {
+      const date = new Date(now - (i * 24 * 60 * 60 * 1000));
+      const dateKey = date.toISOString().split('T')[0];
+      dailyData[dateKey] = {
+        date: dateKey,
+        conversations: 0,
+        messages: 0,
+        avgResponseTime: 0,
+        totalTokens: 0,
+        responseCount: 0,
+        responseTimes: [],
+      };
+    }
+
+    // Count conversations per day
+    conversations
+      .filter(c => c.startedAt > startTime)
+      .forEach(conv => {
+        const dateKey = new Date(conv.startedAt).toISOString().split('T')[0];
+        if (dailyData[dateKey]) {
+          dailyData[dateKey].conversations++;
+        }
+      });
+
+    // Count messages and aggregate response metrics per day
+    messages.forEach(msg => {
+      const dateKey = new Date(msg.timestamp).toISOString().split('T')[0];
+      if (dailyData[dateKey]) {
+        dailyData[dateKey].messages++;
+
+        if (msg.sender === "agent" && msg.agentMetadata) {
+          dailyData[dateKey].responseTimes.push(msg.agentMetadata.latency);
+          dailyData[dateKey].totalTokens +=
+            (msg.agentMetadata.promptTokens || 0) +
+            (msg.agentMetadata.completionTokens || 0);
+        }
+      }
+    });
+
+    // Calculate averages
+    Object.values(dailyData).forEach(day => {
+      if (day.responseTimes.length > 0) {
+        day.avgResponseTime = Math.round(
+          day.responseTimes.reduce((sum, t) => sum + t, 0) / day.responseTimes.length
+        );
+        day.responseCount = day.responseTimes.length;
+      }
+      delete (day as any).responseTimes; // Remove temp array
+    });
+
+    // Convert to sorted array (oldest to newest for charts)
+    const timeSeriesData = Object.values(dailyData)
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    return {
+      agentId: args.agentId,
+      timeRange: {
+        startDate: timeSeriesData[0]?.date,
+        endDate: timeSeriesData[timeSeriesData.length - 1]?.date,
+        days: daysToShow,
+      },
+      data: timeSeriesData,
+    };
+  },
+});

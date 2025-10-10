@@ -209,14 +209,14 @@ Note: initialized with Next.js 15 (latest at implementation time) and Yarn; scaf
 - [x] T082 [US4] Implement date range filtering for conversations in convex/conversations.ts
 - [x] T083 [P] [US4] Implement customer filtering for conversations in convex/conversations.ts
 - [x] T084 [P] [US4] Implement pagination for conversation list in convex/conversations.ts
-- [ ] T085 [US4] Create agent dashboard page in src/app/(dashboard)/agents/[agentId]/dashboard/page.tsx
-- [ ] T086 [P] [US4] Build metrics summary component in src/components/agents/MetricsSummary.tsx
-- [ ] T087 [P] [US4] Build conversation playback component in src/components/conversations/ConversationPlayback.tsx
-- [ ] T088 [US4] Add LangSmith trace link display in conversation details
-- [ ] T089 [US4] Add conversation export functionality (CSV/JSON)
-- [ ] T090 [US4] Add performance charts (response time over time, conversation volume)
+- [x] T085 [US4] Create agent dashboard page in src/app/(dashboard)/agents/[agentId]/dashboard/page.tsx
+- [x] T086 [P] [US4] Build metrics summary component in src/components/agents/MetricsSummary.tsx
+- [x] T087 [P] [US4] Build conversation playback component in src/components/conversations/ConversationPlayback.tsx
+- [x] T088 [US4] Add LangSmith trace link display in conversation details
+- [x] T089 [US4] Add conversation export functionality (CSV/JSON)
+- [x] T090 [US4] Add performance charts (response time over time, conversation volume)
 
-**Checkpoint**: Agent creators have full visibility into agent performance and conversation history
+**Checkpoint**: ✅ Agent creators have full visibility into agent performance and conversation history
 
 ---
 
