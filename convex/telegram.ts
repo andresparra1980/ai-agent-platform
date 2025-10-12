@@ -220,6 +220,32 @@ async function findAgentForTelegramBot(
 }
 
 /**
+ * Internal query to find active agents with Telegram enabled
+ */
+export const findActiveAgentsWithTelegram = internalQuery({
+  args: {},
+  handler: async (ctx) => {
+    // Query all agents
+    const allAgents = await ctx.db.query("agents").collect();
+
+    // Filter for active agents with Telegram enabled
+    const activeAgentsWithTelegram = allAgents.filter((agent) => {
+      if (agent.status !== "active") return false;
+
+      const telegramChannel = agent.channels?.find((ch) => ch.type === "telegram");
+      return telegramChannel?.enabled === true;
+    });
+
+    // Return minimal data needed for routing
+    return activeAgentsWithTelegram.map((agent) => ({
+      organizationId: agent.organizationId,
+      agentId: agent.agentId,
+      name: agent.name,
+    }));
+  },
+});
+
+/**
  * Internal query to find existing conversation
  */
 export const findConversation = internalQuery({

@@ -87,7 +87,7 @@ export default function AgentDetailsPage({
   const handleDelete = async () => {
     if (
       !confirm(
-        "Are you sure you want to delete this agent? This will archive all conversations."
+        "Are you sure you want to delete this agent? This will set it to inactive and archive all conversations."
       )
     ) {
       return;
@@ -95,7 +95,8 @@ export default function AgentDetailsPage({
 
     try {
       await deleteAgent({ agentId: agentId });
-      router.push("/dashboard/agents");
+      // Redirect to correct URL (route groups like (dashboard) don't appear in URL)
+      router.push("/agents");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete agent");
     }
@@ -175,14 +176,14 @@ export default function AgentDetailsPage({
           </div>
 
           <div className="flex items-center gap-2">
-            {agent.status === "draft" ? (
+            {agent.status === "draft" || agent.status === "inactive" ? (
               <Button
                 onClick={handleStatusToggle}
                 loading={statusLoading}
                 disabled={statusLoading}
               >
                 <Power className="mr-2 h-4 w-4" />
-                Activate
+                {agent.status === "inactive" ? "Reactivate" : "Activate"}
               </Button>
             ) : agent.status === "active" ? (
               <Button
@@ -195,10 +196,12 @@ export default function AgentDetailsPage({
                 Deactivate
               </Button>
             ) : null}
-            <Button variant="destructive" onClick={handleDelete}>
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete
-            </Button>
+            {agent.status !== "inactive" && (
+              <Button variant="destructive" onClick={handleDelete}>
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </Button>
+            )}
           </div>
         </div>
       </div>

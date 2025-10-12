@@ -6,7 +6,7 @@
  */
 
 import { v } from "convex/values";
-import { query, mutation } from "./_generated/server";
+import { query, mutation, action } from "./_generated/server";
 import { requireAuth } from "./auth";
 import {
   notFoundError,
@@ -21,6 +21,12 @@ import {
   verifyOrganizationFilter,
   logSecurityEvent,
 } from "./lib/security";
+import {
+  validateBotToken,
+  getWebhookInfo,
+  setTelegramWebhook,
+  deleteWebhook,
+} from "./lib/telegram_client";
 
 // ============================================================================
 // QUERIES
@@ -141,6 +147,59 @@ export const get = query({
   },
 });
 
+/**
+ * Check Telegram connection status
+ * Returns bot info and webhook configuration
+ * Note: This is an action (not query) because it needs to call external Telegram API
+ */
+export const checkTelegramStatus = action({
+  args: {},
+  handler: async (_ctx) => {
+    // Check if bot token is configured
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+
+    if (!botToken) {
+      return {
+        configured: false,
+        error: "TELEGRAM_BOT_TOKEN not set in environment variables",
+        botInfo: null,
+        webhookInfo: null,
+      };
+    }
+
+    // Validate bot token with Telegram API
+    const botValidation = await validateBotToken(botToken);
+
+    if (!botValidation.valid) {
+      return {
+        configured: true,
+        botTokenValid: false,
+        error: botValidation.error || "Invalid bot token",
+        botInfo: null,
+        webhookInfo: null,
+      };
+    }
+
+    // Get webhook information
+    const webhookInfo = await getWebhookInfo(botToken);
+
+    return {
+      configured: true,
+      botTokenValid: true,
+      botInfo: {
+        username: botValidation.botUsername,
+        id: botValidation.botId,
+      },
+      webhookInfo: webhookInfo.success ? {
+        url: webhookInfo.url || "Not set",
+        pendingUpdates: webhookInfo.pendingUpdateCount || 0,
+        isConfigured: !!webhookInfo.url,
+      } : null,
+      webhookError: webhookInfo.success ? null : webhookInfo.error,
+    };
+  },
+});
+
 // ============================================================================
 // MUTATIONS
 // ============================================================================
@@ -219,7 +278,8 @@ export const create = mutation({
       },
     });
 
-    // Create agent
+    // Create agent with default Telegram channel
+    // T040: Auto-configure Telegram channel so agent can be activated immediately
     await ctx.db.insert("agents", {
       organizationId,
       agentId,
@@ -231,7 +291,17 @@ export const create = mutation({
       createdAt: now,
       updatedAt: now,
       currentConfigVersion: 1,
-      channels: [], // No channels configured yet
+      channels: [
+        {
+          type: "telegram",
+          enabled: true,
+          config: {
+            // Bot token will be configured organization-wide via environment variable
+            // Individual agents don't need separate bot tokens
+            webhookConfigured: false,
+          },
+        },
+      ],
       metrics: {
         totalConversations: 0,
         avgResponseTime: 0,
@@ -509,6 +579,108 @@ export const updateStatus = mutation({
     // Update status
     await ctx.db.patch(agent._id, {
       status: args.status,
+      updatedAt: Date.now(),
+    });
+
+    return { success: true };
+  },
+});
+
+/**
+ * Setup Telegram webhook
+ * Configure webhook URL for receiving messages from Telegram
+ * Note: This is an action (not mutation) because it needs to call external Telegram API
+ */
+export const setupTelegramWebhook = action({
+  args: {
+    webhookUrl: v.string(), // e.g., "https://your-deployment.convex.site/telegram/webhook"
+  },
+  handler: async (_ctx, args) => {
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+
+    if (!botToken) {
+      throw new Error("TELEGRAM_BOT_TOKEN not configured in environment variables");
+    }
+
+    // Validate bot token first
+    const validation = await validateBotToken(botToken);
+    if (!validation.valid) {
+      throw new Error(`Invalid bot token: ${validation.error}`);
+    }
+
+    // Set webhook
+    const result = await setTelegramWebhook(args.webhookUrl, botToken);
+
+    if (!result.success) {
+      throw new Error(`Failed to set webhook: ${result.error}`);
+    }
+
+    return {
+      success: true,
+      message: `Webhook configured successfully for bot @${validation.botUsername}`,
+      webhookUrl: args.webhookUrl,
+    };
+  },
+});
+
+/**
+ * Remove Telegram webhook (for testing/troubleshooting)
+ * Note: This is an action (not mutation) because it needs to call external Telegram API
+ */
+export const removeTelegramWebhook = action({
+  args: {},
+  handler: async (_ctx) => {
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+
+    if (!botToken) {
+      throw new Error("TELEGRAM_BOT_TOKEN not configured");
+    }
+
+    const result = await deleteWebhook(botToken);
+
+    if (!result.success) {
+      throw new Error(`Failed to remove webhook: ${result.error}`);
+    }
+
+    return {
+      success: true,
+      message: "Webhook removed successfully",
+    };
+  },
+});
+
+/**
+ * T040: Add or update channel configuration for an agent
+ */
+export const updateChannels = mutation({
+  args: {
+    agentId: v.string(),
+    channels: v.array(
+      v.object({
+        type: v.union(v.literal("telegram"), v.literal("whatsapp")),
+        enabled: v.boolean(),
+        config: v.any(),
+      })
+    ),
+  },
+  handler: async (ctx, args) => {
+    const { organizationId } = await requireAuth(ctx);
+
+    // Get agent
+    const agent = await ctx.db
+      .query("agents")
+      .withIndex("by_agent_id", (q) =>
+        q.eq("organizationId", organizationId).eq("agentId", args.agentId)
+      )
+      .first();
+
+    if (!agent) {
+      throw notFoundError("Agent", args.agentId);
+    }
+
+    // Update channels
+    await ctx.db.patch(agent._id, {
+      channels: args.channels,
       updatedAt: Date.now(),
     });
 
