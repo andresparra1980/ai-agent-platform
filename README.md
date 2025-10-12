@@ -1,6 +1,15 @@
 # AI Agent Platform
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
+[![Convex](https://img.shields.io/badge/Convex-Backend-orange.svg)](https://www.convex.dev/)
+
 Multi-tenant AI agent platform enabling businesses to create, configure, and deploy conversational agents for customer support, sales, and other use cases. Built with Next.js, Convex, and LangChain with complete observability.
+
+**Open Source** | **MIT Licensed** | **Under Active Development**
+
+> ⚠️ **Note**: This project is under active development. While functional, some features are still being refined for production use. Contributions and feedback are welcome!
 
 ## ✨ Features
 
@@ -434,17 +443,49 @@ Agents support extensive customization:
 
 ## 🤝 Contributing
 
-This is a private project. For internal contributors:
+Contributions are welcome! This is an open source project under the MIT License.
 
-1. Check `specs/002-let-s-change/tasks.md` for current task status
-2. Follow the existing code style and patterns
-3. Add JSDoc comments to all new functions
-4. Test multi-tenant isolation for all database queries
-5. Commit with descriptive messages following conventional commits
+### How to Contribute
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Check `specs/002-let-s-change/tasks.md` for open tasks or propose new features
+4. Follow the existing code style and patterns
+5. Add JSDoc comments to all new functions
+6. Test multi-tenant isolation for all database queries
+7. Commit your changes with descriptive messages (following conventional commits)
+8. Push to your branch (`git push origin feature/amazing-feature`)
+9. Open a Pull Request
+
+### Development Guidelines
+
+- **Code Style**: Follow TypeScript best practices, use Prettier for formatting
+- **Testing**: Test all changes manually (automated tests coming soon)
+- **Documentation**: Update README.md and relevant docs for new features
+- **Security**: Always enforce multi-tenant isolation with `requireAuth()`
+- **Commits**: Use conventional commits (feat, fix, docs, chore, etc.)
+
+### Areas for Contribution
+
+- **Features**: See remaining tasks in `specs/002-let-s-change/tasks.md`
+- **Documentation**: Improve guides, add tutorials, create videos
+- **Testing**: Add automated tests (T042-T043)
+- **Integrations**: Add WhatsApp support, more LLM providers, new channels
+- **UI/UX**: Enhance dashboard, improve mobile experience
+- **Performance**: Optimize queries, reduce bundle size
+
+### Community
+
+- Report bugs via GitHub Issues
+- Request features via GitHub Discussions
+- Ask questions in GitHub Discussions
+- Share your use cases and success stories
 
 ## 📝 License
 
-Private - AI Agent Platform
+MIT License - see [LICENSE](LICENSE) file for details.
+
+This project is open source and free to use for any purpose.
 
 ## 🙏 Acknowledgments
 
