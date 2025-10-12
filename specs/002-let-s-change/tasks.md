@@ -122,7 +122,7 @@ Based on existing project structure:
 - [ ] T043 [P] Add environment variable validation on startup (including Clerk vars)
 - [ ] T044 Code cleanup and refactoring for production readiness
 - [X] T045 Security hardening (input sanitization, XSS prevention)
-- [ ] T046 [P] Update documentation in README.md with Clerk setup instructions
+- [X] T046 [P] Update documentation in README.md with Clerk setup instructions
 - [ ] T047 Add production deployment configuration for Vercel with Clerk
 - [ ] T048 Add production deployment configuration for Convex with Clerk JWT
 - [ ] T049 Run full authentication flow validation end-to-end
