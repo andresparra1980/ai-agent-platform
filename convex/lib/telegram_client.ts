@@ -56,7 +56,8 @@ export async function sendTelegramMessage(
   try {
     const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
 
-    const response = await fetch(url, {
+    // Try sending with Markdown first
+    let response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -68,7 +69,26 @@ export async function sendTelegramMessage(
       }),
     });
 
-    const data: TelegramResponse = await response.json();
+    let data: TelegramResponse = await response.json();
+
+    // If parsing entities failed, retry without parse_mode (plain text)
+    if (!data.ok && data.description?.includes("can't parse entities")) {
+      console.log("Markdown parsing failed, retrying as plain text...");
+
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: text,
+          // No parse_mode - send as plain text
+        }),
+      });
+
+      data = await response.json();
+    }
 
     if (!data.ok) {
       console.error("Telegram API error:", {

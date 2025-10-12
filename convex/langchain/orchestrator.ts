@@ -73,19 +73,24 @@ export interface GenerationResult {
  * @param config - Agent configuration for this conversation
  * @param conversationHistory - Recent messages for context
  * @param latestUserMessage - The new user message to respond to
+ * @param externalCallbacks - Optional callbacks (e.g., for LangSmith tracing from Node.js runtime)
  * @returns Generation result with response and metadata
  */
 export async function generateResponse(
   config: OrchestratorConfig,
   conversationHistory: ConversationMessage[],
-  latestUserMessage: string
+  latestUserMessage: string,
+  externalCallbacks?: any[]
 ): Promise<GenerationResult> {
   const startTime = Date.now();
 
   try {
-    // T057: Initialize ChatOpenAI with OpenRouter configuration and LangSmith tracing
+    // Allow OPENAI_MODEL env variable to override agent config for testing
+    const modelName = process.env.OPENAI_MODEL || config.modelName;
+
+    // T057: Initialize ChatOpenAI with OpenRouter configuration
     const llm = new ChatOpenAI({
-      modelName: config.modelName,
+      modelName,
       temperature: config.temperature,
       maxTokens: config.maxTokens,
       openAIApiKey: process.env.OPENROUTER_API_KEY,
@@ -96,12 +101,6 @@ export async function generateResponse(
           "X-Title": "AI Agent Platform",
         },
       },
-      // T057: LangSmith tracing configuration (if LANGSMITH_API_KEY is set)
-      callbacks: process.env.LANGSMITH_API_KEY
-        ? [
-            // LangSmith automatically traces when LANGCHAIN_TRACING_V2=true in env
-          ]
-        : undefined,
     });
 
     // Build system prompt with agent configuration
@@ -118,8 +117,12 @@ export async function generateResponse(
       new HumanMessage(latestUserMessage),
     ];
 
+    // T057: Use external callbacks if provided (e.g., LangSmith tracing from Node.js runtime)
+    // External callbacks should be constructed by the caller in Node.js runtime
+    const callbacks = externalCallbacks || undefined;
+
     // Generate response with LangChain
-    const response = await llm.invoke(messages);
+    const response = await llm.invoke(messages, { callbacks });
 
     const latency = Date.now() - startTime;
 
@@ -127,13 +130,26 @@ export async function generateResponse(
     const promptTokens = (response as any).response_metadata?.usage?.prompt_tokens || 0;
     const completionTokens = (response as any).response_metadata?.usage?.completion_tokens || 0;
 
+    // Extract trace ID from run collector in callbacks (if present)
+    let traceId = undefined;
+    if (externalCallbacks && externalCallbacks.length > 0) {
+      const runCollector = externalCallbacks.find((cb: any) => cb.tracedRuns !== undefined);
+      if (runCollector && runCollector.tracedRuns) {
+        const runs = runCollector.tracedRuns;
+        traceId = runs.length > 0 ? runs[0].id : undefined;
+        if (traceId) {
+          console.log(`LangSmith trace ID: ${traceId}`);
+        }
+      }
+    }
+
     return {
       response: response.content as string,
       promptTokens,
       completionTokens,
       latency,
-      modelUsed: config.modelName,
-      langsmithTraceId: undefined, // TODO (T057): Add LangSmith trace ID
+      modelUsed: modelName,
+      langsmithTraceId: traceId, // LangSmith trace ID for observability (only when callbacks provided)
     };
   } catch (error) {
     console.error("LangChain orchestration error:", error);
@@ -241,6 +257,16 @@ function buildSystemPrompt(config: OrchestratorConfig): string {
       parts.push(`When ending conversations, use this template: "${config.responseTemplates.farewell}"`);
     }
   }
+
+  // Telegram Markdown formatting rules to prevent parsing errors
+  parts.push(`\n\nFORMATTING RULES FOR TELEGRAM:
+- Use *bold* for emphasis (ALWAYS close with *)
+- Use _italic_ for emphasis (ALWAYS close with _)
+- Use \`code\` for technical terms (ALWAYS close with \`)
+- Use [text](url) for links (ensure URL is properly formatted)
+- NEVER leave formatting markers unclosed (e.g., *text without closing * causes errors)
+- If you're unsure whether formatting will work correctly, prefer plain text
+- Avoid using special characters like _, *, [, ], (, ), ~, \`, >, #, +, -, =, |, {, }, ., ! unless part of valid formatting`);
 
   return parts.join("\n");
 }
