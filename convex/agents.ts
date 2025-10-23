@@ -504,16 +504,24 @@ export const updateConfig = mutation({
       .filter((q) => q.eq(q.field("status"), "active"))
       .collect();
 
-    // T077: Log notification about affected conversations
+    // T077: Update all active conversations to use the new config version
+    // This ensures config changes apply immediately to ongoing conversations
     if (activeConversations.length > 0) {
-      console.log("[NOTIFY] Active conversations affected by config change:", {
+      console.log("[CONFIG UPDATE] Updating active conversations to new config:", {
         organizationId,
         agentId: args.agentId,
         affectedConversationIds: activeConversations.map(c => c.conversationId),
         count: activeConversations.length,
         newConfigVersion: newVersion,
-        message: `${activeConversations.length} active conversation(s) will use the new config (v${newVersion})`,
+        message: `${activeConversations.length} active conversation(s) will now use config v${newVersion}`,
       });
+
+      // Update all active conversations to use the new config version
+      for (const conversation of activeConversations) {
+        await ctx.db.patch(conversation._id, {
+          configVersion: newVersion,
+        });
+      }
     }
 
     return {
@@ -953,7 +961,7 @@ export const rollbackConfig = mutation({
       timestamp: new Date().toISOString(),
     });
 
-    // Count active conversations affected
+    // Update all active conversations to use the target config version
     const activeConversations = await ctx.db
       .query("conversations")
       .withIndex("by_organization_agent", (q) =>
@@ -961,6 +969,24 @@ export const rollbackConfig = mutation({
       )
       .filter((q) => q.eq(q.field("status"), "active"))
       .collect();
+
+    // Apply rollback to all active conversations immediately
+    if (activeConversations.length > 0) {
+      console.log("[CONFIG ROLLBACK] Updating active conversations to rolled-back config:", {
+        organizationId,
+        agentId: args.agentId,
+        affectedConversationIds: activeConversations.map(c => c.conversationId),
+        count: activeConversations.length,
+        targetVersion: args.targetVersion,
+        message: `${activeConversations.length} active conversation(s) rolled back to config v${args.targetVersion}`,
+      });
+
+      for (const conversation of activeConversations) {
+        await ctx.db.patch(conversation._id, {
+          configVersion: args.targetVersion,
+        });
+      }
+    }
 
     return {
       success: true,
